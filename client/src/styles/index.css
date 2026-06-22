@@ -1,0 +1,95 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background-color: #0a0f1e;
+    color: #f8fafc;
+    font-family: 'Inter', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: #0d1226; }
+  ::-webkit-scrollbar-thumb { background: #2d3a5e; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #6366f1; }
+}
+
+@layer components {
+  .glass {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .glass-dark {
+    background: rgba(10, 15, 30, 0.8);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .btn-primary {
+    @apply bg-brand-600 hover:bg-brand-500 text-white font-semibold px-6 py-3 rounded-xl
+           transition-all duration-200 hover:shadow-lg hover:shadow-brand-600/30
+           active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-ghost {
+    @apply bg-white/5 hover:bg-white/10 text-white font-medium px-6 py-3 rounded-xl
+           border border-white/10 hover:border-white/20 transition-all duration-200 active:scale-95;
+  }
+
+  .btn-danger {
+    @apply bg-red-600/90 hover:bg-red-500 text-white font-semibold px-6 py-3 rounded-xl
+           transition-all duration-200 active:scale-95;
+  }
+
+  .input-field {
+    @apply w-full bg-dark-600 border border-white/10 rounded-xl px-4 py-3 text-white
+           placeholder-white/30 focus:outline-none focus:border-brand-500 focus:ring-1
+           focus:ring-brand-500/50 transition-all duration-200;
+  }
+
+  .card {
+    @apply glass rounded-2xl p-6;
+  }
+
+  .avatar {
+    @apply rounded-full flex items-center justify-center font-semibold text-white
+           bg-gradient-to-br from-brand-500 to-purple-600 flex-shrink-0;
+  }
+
+  .control-btn {
+    @apply w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200
+           hover:scale-110 active:scale-95 cursor-pointer;
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    background: linear-gradient(135deg, #818cf8 0%, #a78bfa 50%, #06b6d4 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .bg-mesh {
+  background:
+    radial-gradient(at 20% 20%, rgba(99,102,241,0.15) 0px, transparent 50%),
+    radial-gradient(at 80% 80%, rgba(6,182,212,0.1) 0px, transparent 50%),
+    radial-gradient(at 50% 50%, rgba(167,139,250,0.05) 0px, transparent 50%);
+}
+
+  .speaking-ring {
+    box-shadow: 0 0 0 3px rgba(99,102,241,0.8), 0 0 0 6px rgba(99,102,241,0.3);
+    animation: pulseRing 1.5s ease-in-out infinite;
+  }
+}
