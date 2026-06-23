@@ -15,6 +15,14 @@ Zoomify is a full-stack real-time video conferencing application built with the 
 * Meeting history and statistics dashboard
 * Responsive UI with animations
 
+## Overview
+
+![alt text](images/image.png)
+![alt text](images/image-1.png)
+![alt text](images/image-2.png)
+![alt text](images/image-3.png)
+![alt text](images/image-4.png)
+
 ## Tech Stack
 
 ### Frontend
@@ -24,14 +32,6 @@ React • Vite • Tailwind CSS • Framer Motion • Zustand • Socket.io Clie
 ### Backend
 
 Node.js • Express.js • MongoDB • Mongoose • Socket.io • JWT • bcryptjs • Helmet • express-rate-limit • express-validator
-
-## Overview
-
-![alt text](images/image.png)
-![alt text](images/image-1.png)
-![alt text](images/image-2.png)
-![alt text](images/image-3.png)
-![alt text](images/image-4.png)
 
 ## Project Structure
 
