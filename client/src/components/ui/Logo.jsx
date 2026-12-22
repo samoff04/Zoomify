@@ -1,20 +1,28 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 
-export default function Logo({ size = 'md', linked = true }) {
-  const sizes = { sm: 'text-lg', md: 'text-2xl', lg: 'text-4xl' };
+export function LogoMark({ className = 'w-8 h-8', tone = 'dark' }) {
+  const tile = tone === 'dark' ? '#161614' : '#F6F3EC';
+  const ring = tone === 'dark' ? '#F6F3EC' : '#161614';
+  return (
+    <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
+      <rect width="32" height="32" rx="10" fill={tile} />
+      <circle cx="16" cy="16" r="7.5" stroke={ring} strokeWidth="2.4" />
+      <circle cx="22.2" cy="9.8" r="3.2" fill="#F2521F" />
+    </svg>
+  );
+}
+
+export default function Logo({ size = 'md', linked = true, tone = 'light' }) {
+  const text = { sm: 'text-[22px]', md: 'text-[26px]', lg: 'text-4xl' };
+  const mark = { sm: 'w-7 h-7', md: 'w-8 h-8', lg: 'w-11 h-11' };
   const content = (
-    <div className="flex items-center gap-2">
-      <div className="relative">
-        <div className={`${size === 'lg' ? 'w-10 h-10' : 'w-8 h-8'} bg-gradient-to-br from-brand-500 to-purple-500 rounded-xl flex items-center justify-center`}>
-          <svg viewBox="0 0 24 24" fill="white" className={size === 'lg' ? 'w-6 h-6' : 'w-5 h-5'}>
-            <path d="M15 10l4.553-2.276A1 1 0 0121 8.723v6.554a1 1 0 01-1.447.894L15 14v-4z" />
-            <rect x="2" y="6" width="13" height="12" rx="2" />
-          </svg>
-        </div>
-      </div>
-      <span className={`font-display font-bold ${sizes[size]} text-gradient`}>Zoomify</span>
+    <div className="flex items-center gap-2.5">
+      <LogoMark className={mark[size]} tone={tone === 'light' ? 'dark' : 'light'} />
+      <span className={`font-display leading-none tracking-tight ${text[size]} ${tone === 'light' ? 'text-ink-900' : 'text-paper-50'}`}>
+        Zoomify
+      </span>
     </div>
   );
-  return linked ? <Link to="/">{content}</Link> : content;
+  return linked ? <Link to="/" aria-label="Zoomify home">{content}</Link> : content;
 }

@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import Logo from '../components/ui/Logo.jsx';
+import AuthAside from '../components/ui/AuthAside.jsx';
 import toast from 'react-hot-toast';
 
 export default function LoginPage() {
@@ -30,43 +31,46 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-dark-900 bg-mesh flex items-center justify-center px-4">
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md"
-      >
-        <div className="text-center mb-8">
-          <div className="inline-block mb-6"><Logo size="lg" /></div>
-          <h1 className="font-display text-3xl font-bold text-white mb-2">Welcome back</h1>
-          <p className="text-white/40">Sign in to your Zoomify account</p>
-        </div>
+    <div className="min-h-screen bg-paper-100 grid lg:grid-cols-[1fr_1.05fr]">
+      <AuthAside />
 
-        <div className="card">
-          <form onSubmit={handleSubmit} className="space-y-4">
+      <div className="relative flex items-center justify-center px-6 py-12">
+        <div className="absolute inset-0 dot-grid opacity-60 [mask-image:radial-gradient(60%_60%_at_50%_50%,#000,transparent)]" />
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="relative w-full max-w-[400px]"
+        >
+          <div className="lg:hidden mb-12"><Logo size="md" /></div>
+
+          <p className="eyebrow mb-4">Sign in</p>
+          <h1 className="font-display text-[56px] leading-[1] tracking-tight text-ink-900 mb-3">Welcome back</h1>
+          <p className="text-ink-500 mb-9">Pick up right where you left off.</p>
+
+          <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block text-white/60 text-sm mb-2 font-medium">Email</label>
+              <label className="block text-ink-600 text-[13px] mb-2 font-medium">Email</label>
               <div className="relative">
-                <Mail size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/30" />
+                <Mail size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-400" />
                 <input
                   name="email" type="email" value={form.email} onChange={handleChange}
                   placeholder="you@example.com" required autoComplete="email"
-                  className="input-field pl-10"
+                  className="input-field pl-11"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-white/60 text-sm mb-2 font-medium">Password</label>
+              <label className="block text-ink-600 text-[13px] mb-2 font-medium">Password</label>
               <div className="relative">
-                <Lock size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/30" />
+                <Lock size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-ink-400" />
                 <input
                   name="password" type={show ? 'text' : 'password'} value={form.password}
                   onChange={handleChange} placeholder="••••••••" required autoComplete="current-password"
-                  className="input-field pl-10 pr-10"
+                  className="input-field pl-11 pr-11"
                 />
-                <button type="button" onClick={() => setShow(!show)}
-                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-white/30 hover:text-white/70">
+                <button type="button" onClick={() => setShow(!show)} aria-label="Toggle password visibility"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-ink-400 hover:text-ink-900 transition-colors">
                   {show ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
@@ -74,26 +78,25 @@ export default function LoginPage() {
 
             <motion.button
               type="submit" disabled={loading}
-              whileHover={{ scale: loading ? 1 : 1.02 }}
               whileTap={{ scale: loading ? 1 : 0.98 }}
-              className="btn-primary w-full flex items-center justify-center gap-2 mt-2"
+              className="btn-primary w-full mt-3 py-3.5"
             >
               {loading ? (
-                <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                <div className="w-5 h-5 border-2 border-paper-50/30 border-t-paper-50 rounded-full animate-spin" />
               ) : (
                 <> Sign in <ArrowRight size={16} /> </>
               )}
             </motion.button>
           </form>
 
-          <p className="text-center text-white/40 text-sm mt-6">
-            No account?{' '}
-            <Link to="/register" className="text-brand-400 hover:text-brand-300 font-medium transition-colors">
-              Create one free
+          <p className="text-center text-ink-500 text-sm mt-9">
+            New here?{' '}
+            <Link to="/register" className="text-ink-900 font-medium underline underline-offset-4 decoration-ink-900/30 hover:decoration-ember-500 transition-colors">
+              Create an account
             </Link>
           </p>
-        </div>
-      </motion.div>
+        </motion.div>
+      </div>
     </div>
   );
 }

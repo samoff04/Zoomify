@@ -1,58 +1,71 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Clock, Users, Calendar, Video } from 'lucide-react';
+import { Clock, Users, Video, ArrowUpRight } from 'lucide-react';
 
 const STATUS_STYLES = {
-  active:  'bg-green-500/20 text-green-400 border border-green-500/30',
-  ended:   'bg-dark-400 text-white/40 border border-white/10',
-  waiting: 'bg-brand-500/20 text-brand-400 border border-brand-500/30',
+  active:  'text-moss-500 bg-moss-500/10',
+  ended:   'text-ink-400 bg-ink-900/[0.05]',
+  waiting: 'text-ember-600 bg-ember-500/10',
+};
+
+const DOT_STYLES = {
+  active: 'bg-moss-500 animate-pulse-soft',
+  ended: 'bg-ink-300',
+  waiting: 'bg-ember-500 animate-pulse-soft',
 };
 
 export default function MeetingCard({ meeting, onJoin }) {
   const isActive = meeting.status === 'active' || meeting.status === 'waiting';
+  const date = new Date(meeting.createdAt);
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      className="glass rounded-2xl p-4 flex items-center gap-4 hover:bg-white/8 transition-colors group"
+      className="group grid grid-cols-[auto_1fr_auto] items-center gap-5 py-5 border-t border-ink-900/10 first:border-t-0"
     >
-      <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0
-        ${isActive ? 'bg-brand-600/30' : 'bg-dark-500'}`}>
-        <Video size={20} className={isActive ? 'text-brand-400' : 'text-white/30'} />
+      <div className="w-14 text-center leading-none">
+        <p className="font-display text-3xl text-ink-900">{date.getDate()}</p>
+        <p className="font-mono text-[10px] uppercase tracking-widest text-ink-400 mt-1">
+          {date.toLocaleDateString(undefined, { month: 'short' })}
+        </p>
       </div>
 
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center gap-2 mb-1">
-          <p className="font-semibold text-white truncate">{meeting.title}</p>
-          <span className={`text-xs px-2 py-0.5 rounded-full flex-shrink-0 ${STATUS_STYLES[meeting.status]}`}>
+      <div className="min-w-0">
+        <div className="flex items-center gap-3 mb-1.5">
+          <p className="text-ink-900 font-medium truncate">{meeting.title}</p>
+          <span className={`inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-wider px-2.5 py-1 rounded-full flex-shrink-0 ${STATUS_STYLES[meeting.status]}`}>
+            <span className={`w-1.5 h-1.5 rounded-full ${DOT_STYLES[meeting.status]}`} />
             {meeting.status}
           </span>
         </div>
-        <div className="flex items-center gap-3 text-white/40 text-xs">
-          <span className="flex items-center gap-1">
-            <Calendar size={11} /> {new Date(meeting.createdAt).toLocaleDateString()}
-          </span>
-          <span className="flex items-center gap-1">
-            <Users size={11} /> {meeting.participants?.length || 0} joined
+        <div className="flex items-center gap-4 text-ink-400 text-xs">
+          <span className="flex items-center gap-1.5">
+            <Users size={12} /> {meeting.participants?.length || 0} joined
           </span>
           {meeting.duration > 0 && (
-            <span className="flex items-center gap-1">
-              <Clock size={11} /> {meeting.duration} min
+            <span className="flex items-center gap-1.5">
+              <Clock size={12} /> {meeting.duration} min
+            </span>
+          )}
+          {!isActive && (
+            <span className="flex items-center gap-1.5">
+              <Video size={12} /> Recorded in history
             </span>
           )}
         </div>
       </div>
 
-      {isActive && (
+      {isActive ? (
         <motion.button
-          whileHover={{ scale: 1.04 }}
-          whileTap={{ scale: 0.96 }}
+          whileTap={{ scale: 0.97 }}
           onClick={() => onJoin(meeting.roomId)}
-          className="btn-primary py-2 px-4 text-sm flex-shrink-0"
+          className="btn-primary py-2 px-5 text-sm"
         >
-          Join
+          Join <ArrowUpRight size={14} />
         </motion.button>
+      ) : (
+        <span className="w-[84px]" />
       )}
     </motion.div>
   );

@@ -19,8 +19,8 @@ export default function ReactionBurst() {
             transition={{ duration: 2.5, ease: 'easeOut' }}
             className="absolute bottom-0 left-1/2 flex flex-col items-center"
           >
-            <span className="text-4xl drop-shadow-lg">{r.emoji}</span>
-            <span className="text-white/60 text-xs mt-1 bg-black/40 px-2 py-0.5 rounded-full">
+            <span className="text-4xl drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]">{r.emoji}</span>
+            <span className="text-paper-50 text-[10px] font-medium mt-1.5 bg-ink-950/80 backdrop-blur px-2.5 py-0.5 rounded-full">
               {r.userName}
             </span>
           </motion.div>
@@ -42,19 +42,19 @@ export function ReactionPicker({ socket, roomId, onClose }) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.8, y: 10 }}
+      initial={{ opacity: 0, scale: 0.92, y: 10 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.8, y: 10 }}
-      className="absolute bottom-20 left-1/2 -translate-x-1/2 glass-dark rounded-2xl p-3
-                 flex gap-2 shadow-2xl border border-white/10 z-50"
+      exit={{ opacity: 0, scale: 0.92, y: 10 }}
+      className="absolute bottom-[5rem] left-1/2 -translate-x-1/2 dark-glass rounded-full p-1.5
+                 flex gap-0.5 shadow-dark z-50"
     >
       {EMOJIS.map((emoji) => (
         <motion.button
           key={emoji}
-          whileHover={{ scale: 1.3 }}
+          whileHover={{ scale: 1.3, y: -4 }}
           whileTap={{ scale: 0.9 }}
           onClick={() => sendReaction(emoji)}
-          className="text-2xl w-10 h-10 flex items-center justify-center rounded-xl
+          className="text-2xl w-11 h-11 flex items-center justify-center rounded-full
                      hover:bg-white/10 transition-colors"
         >
           {emoji}

@@ -2,26 +2,20 @@ import React from 'react';
 import { motion } from 'framer-motion';
 
 export default function StatsCard({ icon: Icon, label, value, color = 'brand', delay = 0 }) {
-  const colors = {
-    brand:  'from-brand-600/30 to-purple-600/20 border-brand-500/20',
-    cyan:   'from-cyan-600/30 to-teal-600/20 border-cyan-500/20',
-    green:  'from-green-600/30 to-emerald-600/20 border-green-500/20',
-    orange: 'from-orange-600/30 to-amber-600/20 border-orange-500/20',
-  };
-  const iconColors = { brand: 'text-brand-400', cyan: 'text-cyan-400', green: 'text-green-400', orange: 'text-orange-400' };
+  const accent = { brand: 'text-ink-900', cyan: 'text-ink-900', green: 'text-moss-500', orange: 'text-ember-500' };
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 16 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
-      className={`rounded-2xl p-5 border bg-gradient-to-br ${colors[color]} backdrop-blur-sm`}
+      className="px-6 py-6 first:pl-0 md:border-l md:first:border-l-0 border-ink-900/10"
     >
-      <div className={`w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center mb-3 ${iconColors[color]}`}>
-        <Icon size={20} />
+      <div className="flex items-center gap-2 mb-4 text-ink-400">
+        <Icon size={14} />
+        <span className="font-mono text-[11px] uppercase tracking-[0.14em]">{label}</span>
       </div>
-      <p className="text-3xl font-bold text-white mb-1">{value}</p>
-      <p className="text-white/50 text-sm">{label}</p>
+      <p className={`font-display text-6xl leading-none tracking-tight ${accent[color] || accent.brand}`}>{value}</p>
     </motion.div>
   );
 }

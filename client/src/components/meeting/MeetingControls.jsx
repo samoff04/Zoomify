@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
   Mic, MicOff, Video, VideoOff, Monitor, MonitorOff,
-  MessageSquare, Smile, Sparkles, PhoneOff, Eye, EyeOff, Users,
+  MessageSquare, Smile, Sparkles, PhoneOff, Eye, EyeOff,
 } from 'lucide-react';
 
 export default function MeetingControls({
@@ -13,18 +13,21 @@ export default function MeetingControls({
 }) {
   const [showReactions, setShowReactions] = useState(false);
 
-  const ControlBtn = ({ onClick, active, danger, title, children }) => (
+  const ControlBtn = ({ onClick, active, off, danger, title, children }) => (
     <motion.button
-      whileHover={{ scale: 1.08 }}
+      whileHover={{ y: -2 }}
       whileTap={{ scale: 0.92 }}
       onClick={onClick}
       title={title}
+      aria-label={title}
       className={`control-btn
         ${danger
-          ? 'bg-red-600 hover:bg-red-500 text-white'
-          : active
-            ? 'bg-brand-600 text-white shadow-lg shadow-brand-600/30'
-            : 'bg-dark-500 hover:bg-dark-400 text-white/80 hover:text-white border border-white/8'
+          ? 'bg-ember-500 hover:bg-ember-600 text-white w-16'
+          : off
+            ? 'bg-ember-500/15 hover:bg-ember-500/25 text-ember-300'
+            : active
+              ? 'bg-paper-50 text-ink-900'
+              : 'bg-white/[0.07] hover:bg-white/[0.14] text-paper-50'
         }`}
     >
       {children}
@@ -32,44 +35,46 @@ export default function MeetingControls({
   );
 
   return (
-    <div className="relative flex items-center justify-center gap-3">
-      <ControlBtn onClick={onToggleAudio} active={!audioEnabled} title={audioEnabled ? 'Mute mic' : 'Unmute mic'}>
-        {audioEnabled ? <Mic size={20} /> : <MicOff size={20} className="text-red-400" />}
-      </ControlBtn>
+    <div className="relative flex items-center justify-center">
+      <div className="flex items-center gap-1.5 p-2 rounded-full dark-glass shadow-dark">
+        <ControlBtn onClick={onToggleAudio} off={!audioEnabled} title={audioEnabled ? 'Mute mic' : 'Unmute mic'}>
+          {audioEnabled ? <Mic size={18} /> : <MicOff size={18} />}
+        </ControlBtn>
 
-      <ControlBtn onClick={onToggleVideo} active={!videoEnabled} title={videoEnabled ? 'Stop video' : 'Start video'}>
-        {videoEnabled ? <Video size={20} /> : <VideoOff size={20} className="text-red-400" />}
-      </ControlBtn>
+        <ControlBtn onClick={onToggleVideo} off={!videoEnabled} title={videoEnabled ? 'Stop video' : 'Start video'}>
+          {videoEnabled ? <Video size={18} /> : <VideoOff size={18} />}
+        </ControlBtn>
 
-      <ControlBtn onClick={onToggleScreen} active={screenSharing} title="Share screen">
-        {screenSharing ? <MonitorOff size={20} /> : <Monitor size={20} />}
-      </ControlBtn>
+        <ControlBtn onClick={onToggleScreen} active={screenSharing} title="Share screen">
+          {screenSharing ? <MonitorOff size={18} /> : <Monitor size={18} />}
+        </ControlBtn>
 
-      <ControlBtn onClick={onToggleFocus} active={focusMode} title="Focus mode">
-        {focusMode ? <Eye size={20} /> : <EyeOff size={20} />}
-      </ControlBtn>
+        <ControlBtn onClick={onToggleFocus} active={focusMode} title="Focus mode">
+          {focusMode ? <Eye size={18} /> : <EyeOff size={18} />}
+        </ControlBtn>
 
-      <div className="w-px h-8 bg-white/10 mx-1" />
+        <div className="w-px h-6 bg-white/10 mx-1.5" />
 
-      <ControlBtn onClick={onOpenChat} active={chatOpen} title="Chat">
-        <MessageSquare size={20} />
-      </ControlBtn>
+        <ControlBtn onClick={onOpenChat} active={chatOpen} title="Chat">
+          <MessageSquare size={18} />
+        </ControlBtn>
 
-      <div className="relative">
-        <ControlBtn onClick={() => { setShowReactions((p) => !p); onOpenReactions?.(); }} title="Reactions">
-          <Smile size={20} />
+        <div className="relative">
+          <ControlBtn onClick={() => { setShowReactions((p) => !p); onOpenReactions?.(); }} title="Reactions">
+            <Smile size={18} />
+          </ControlBtn>
+        </div>
+
+        <ControlBtn onClick={onOpenNotes} active={notesOpen} title="AI Notes">
+          <Sparkles size={18} />
+        </ControlBtn>
+
+        <div className="w-px h-6 bg-white/10 mx-1.5" />
+
+        <ControlBtn onClick={onLeave} danger title="Leave meeting">
+          <PhoneOff size={18} />
         </ControlBtn>
       </div>
-
-      <ControlBtn onClick={onOpenNotes} active={notesOpen} title="AI Notes">
-        <Sparkles size={20} />
-      </ControlBtn>
-
-      <div className="w-px h-8 bg-white/10 mx-1" />
-
-      <ControlBtn onClick={onLeave} danger title="Leave meeting">
-        <PhoneOff size={20} />
-      </ControlBtn>
     </div>
   );
 }

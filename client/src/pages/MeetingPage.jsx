@@ -14,6 +14,7 @@ import MeetingControls from '../components/meeting/MeetingControls.jsx';
 import ChatPanel from '../components/meeting/ChatPanel.jsx';
 import AiNotesPanel from '../components/meeting/AiNotesPanel.jsx';
 import ReactionBurst, { ReactionPicker } from '../components/meeting/ReactionBurst.jsx';
+import { LogoMark } from '../components/ui/Logo.jsx';
 import toast from 'react-hot-toast';
 
 export default function MeetingPage() {
@@ -159,45 +160,47 @@ export default function MeetingPage() {
     : 'grid-cols-3';
 
   return (
-    <div className="h-screen bg-dark-900 flex flex-col overflow-hidden">
+    <div className="h-screen bg-ink-950 flex flex-col overflow-hidden relative">
+      <div className="absolute inset-0 dot-grid-dark opacity-70 [mask-image:radial-gradient(70%_60%_at_50%_40%,#000,transparent)] pointer-events-none" />
 
-      {/* Header */}
-      <div className="glass-dark border-b border-white/6 px-4 py-3 flex items-center justify-between z-20 flex-shrink-0">
-        <div className="flex items-center gap-3">
-          <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
-          <span className="text-white font-semibold text-sm">
-            {meetingInfo?.title || 'Zoomify Meeting'}
-          </span>
-          <span className="text-white/40 text-xs font-mono">{formatTime(elapsed)}</span>
+      <div className="px-5 h-16 flex items-center justify-between z-20 flex-shrink-0 relative">
+        <div className="flex items-center gap-4 min-w-0">
+          <LogoMark className="w-8 h-8 flex-shrink-0" tone="light" />
+          <div className="min-w-0">
+            <p className="text-paper-50 font-medium text-sm truncate leading-tight">
+              {meetingInfo?.title || 'Zoomify Meeting'}
+            </p>
+            <p className="font-mono text-[11px] text-paper-50/45 leading-tight mt-0.5">{roomId}</p>
+          </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 text-white/40 text-xs">
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 text-paper-50 text-xs font-mono bg-white/[0.07] px-3.5 py-2 rounded-full">
+            <span className="w-1.5 h-1.5 rounded-full bg-ember-400 animate-pulse-soft" />
+            {formatTime(elapsed)}
+          </div>
+          <div className="flex items-center gap-1.5 text-paper-50/80 text-xs bg-white/[0.07] px-3.5 py-2 rounded-full">
             <Users size={13} />
             <span>{totalTiles}</span>
           </div>
           {focusMode && (
-            <div className="flex items-center gap-1.5 text-brand-400 text-xs glass px-2 py-1 rounded-lg">
-              <Eye size={13} /> Focus Mode
+            <div className="flex items-center gap-1.5 text-ink-900 text-xs font-medium bg-paper-50 px-3.5 py-2 rounded-full">
+              <Eye size={13} /> Focus
             </div>
           )}
           <button onClick={copyLink}
-            className="flex items-center gap-1.5 glass hover:bg-white/10 text-white/60
-                       hover:text-white text-xs px-3 py-1.5 rounded-lg transition-all">
-            <Copy size={13} /> Copy Link
+            className="flex items-center gap-1.5 bg-white/[0.07] hover:bg-white/[0.14] text-paper-50
+                       text-xs px-3.5 py-2 rounded-full transition-all">
+            <Copy size={13} /> Copy link
           </button>
-          <span className="text-white/20 text-xs font-mono hidden sm:block">{roomId}</span>
         </div>
       </div>
 
-      {/* Main */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 flex overflow-hidden relative">
 
-        {/* Video grid */}
-        <div className={`flex-1 p-4 overflow-y-auto ${focusMode ? 'bg-black/40' : ''} transition-all duration-500`}>
+        <div className={`flex-1 px-4 pb-2 overflow-y-auto transition-all duration-500`}>
           <div className={`grid ${gridCols} gap-3 h-full auto-rows-fr`}>
 
-            {/* Local video */}
             <VideoTile
               stream={localStream}
               userName={userName}
@@ -209,7 +212,6 @@ export default function MeetingPage() {
               size={totalTiles === 1 ? 'large' : 'normal'}
             />
 
-            {/* Remote peers */}
             <AnimatePresence>
               {peerList.map((peer) => (
                 <div
@@ -230,15 +232,14 @@ export default function MeetingPage() {
           </div>
         </div>
 
-        {/* Side panels */}
         <AnimatePresence mode="wait">
           {showChat && (
-            <div className="flex-shrink-0 p-3">
+            <div className="flex-shrink-0 pr-4 pb-2">
               <ChatPanel socket={socket} roomId={roomId} userName={userName} onClose={() => setShowChat(false)} />
             </div>
           )}
           {notesVisible && (
-            <div className="flex-shrink-0 p-3">
+            <div className="flex-shrink-0 pr-4 pb-2">
               <AiNotesPanel
                 notes={aiNotes} generating={generating}
                 onGenerate={generateNotes}
@@ -250,11 +251,9 @@ export default function MeetingPage() {
         </AnimatePresence>
       </div>
 
-      {/* Reactions overlay */}
       <ReactionBurst />
 
-      {/* Controls */}
-      <div className="glass-dark border-t border-white/6 px-6 py-4 flex-shrink-0 relative z-20">
+      <div className="px-6 py-4 flex-shrink-0 relative z-20">
         <div className="relative">
           <MeetingControls
             audioEnabled={localAudio}

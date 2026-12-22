@@ -14,13 +14,16 @@ ReactDOM.createRoot(document.getElementById('root')).render(
         toastOptions={{
           duration: 3500,
           style: {
-            background: '#1a2035',
-            color: '#f8fafc',
-            border: '1px solid rgba(99,102,241,0.3)',
-            borderRadius: '12px',
-            fontSize: '14px',
+            background: '#161614',
+            color: '#F6F3EC',
+            border: '1px solid rgba(255,255,255,0.1)',
+            borderRadius: '999px',
+            fontSize: '13px',
+            padding: '10px 18px',
+            boxShadow: '0 16px 40px -12px rgba(0,0,0,0.5)',
           },
-          success: { iconTheme: { primary: '#6366f1', secondary: '#f8fafc' } },
+          success: { iconTheme: { primary: '#FF7A4D', secondary: '#161614' } },
+          error: { iconTheme: { primary: '#FF7A4D', secondary: '#161614' } },
         }}
       />
     </BrowserRouter>

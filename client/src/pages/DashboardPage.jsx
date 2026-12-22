@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Video, Plus, Link2, Clock, Users, BarChart2,
-  LogOut, Copy, X, Settings,
+  LogOut, Copy, X, Settings, ArrowUpRight,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { createMeetingAPI, getUserMeetingsAPI, getStatsAPI } from '../api/meeting.api.js';
@@ -61,90 +61,96 @@ export default function DashboardPage() {
   const initials = user?.name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2) || 'U';
 
   return (
-    <div className="min-h-screen bg-dark-900 bg-mesh">
-      {/* Topbar */}
-      <header className="glass-dark border-b border-white/6 sticky top-0 z-30">
-        <div className="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+    <div className="relative min-h-screen bg-paper-100">
+      <header className="sticky top-0 z-30 bg-paper-100/85 backdrop-blur-md border-b border-ink-900/10">
+        <div className="max-w-6xl mx-auto px-6 h-[72px] flex items-center justify-between">
           <Logo size="sm" />
           <div className="flex items-center gap-3">
             <div className="text-right hidden sm:block">
-              <p className="text-white font-medium text-sm">{user?.name}</p>
-              <p className="text-white/40 text-xs">{user?.email}</p>
+              <p className="text-ink-900 font-medium text-[13px] leading-tight">{user?.name}</p>
+              <p className="text-ink-400 text-xs">{user?.email}</p>
             </div>
-            <div className="avatar w-9 h-9 text-sm">{initials}</div>
-            <button onClick={logout}
-              className="w-9 h-9 rounded-xl bg-dark-500 hover:bg-red-600/20 text-white/50
-                         hover:text-red-400 flex items-center justify-center transition-all">
-              <LogOut size={16} />
+            <div className="avatar w-10 h-10 text-lg">{initials}</div>
+            <button onClick={logout} aria-label="Log out"
+              className="w-10 h-10 rounded-full border border-ink-900/15 hover:border-ink-900/40 hover:bg-ink-900/[0.05] text-ink-600
+                         flex items-center justify-center transition-all">
+              <LogOut size={15} />
             </button>
           </div>
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-6 py-10">
-        {/* Greeting */}
-        <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} className="mb-10">
-          <h1 className="font-display text-4xl font-bold text-white mb-2">
-            Good {new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 18 ? 'afternoon' : 'evening'}, {user?.name?.split(' ')[0]} 👋
+      <main className="relative max-w-6xl mx-auto px-6 pt-14 pb-20">
+        <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} className="mb-12">
+          <p className="eyebrow mb-4">{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+          <h1 className="font-display text-6xl md:text-[84px] leading-[0.95] tracking-tight text-ink-900">
+            Good {new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 18 ? 'afternoon' : 'evening'},<br />
+            <em className="text-ember-500">{user?.name?.split(' ')[0]}.</em>
           </h1>
-          <p className="text-white/40">What would you like to do today?</p>
         </motion.div>
 
-        {/* Quick actions */}
-        <div className="grid sm:grid-cols-2 gap-4 mb-10">
+        <div className="grid md:grid-cols-[1.4fr_1fr] gap-4 mb-14">
           <motion.button
             initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}
             onClick={() => setShowNew(true)} disabled={creating}
-            whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-            className="glass border border-brand-500/30 rounded-2xl p-6 text-left hover:bg-brand-600/10
-                       transition-all group"
+            whileHover={{ y: -3 }} whileTap={{ scale: 0.99 }}
+            className="relative overflow-hidden rounded-[28px] p-8 text-left group bg-ink-900 text-paper-50 grain-dark min-h-[220px] flex flex-col justify-between"
           >
-            <div className="w-12 h-12 bg-brand-600/30 rounded-xl flex items-center justify-center mb-4
-                            group-hover:bg-brand-600/50 transition-colors">
-              <Plus size={22} className="text-brand-400" />
+            <div className="absolute inset-0 dot-grid-dark opacity-70" />
+            <div className="absolute -right-10 -top-10 w-56 h-56 rounded-full border border-white/10" />
+            <div className="absolute -right-2 top-2 w-32 h-32 rounded-full border border-white/10" />
+            <span className="absolute right-12 top-12 w-6 h-6 rounded-full bg-ember-500 group-hover:scale-125 transition-transform" />
+            <div className="relative w-12 h-12 rounded-full bg-paper-50 text-ink-900 flex items-center justify-center">
+              <Plus size={20} />
             </div>
-            <h3 className="font-semibold text-white text-lg mb-1">New Meeting</h3>
-            <p className="text-white/40 text-sm">Start an instant video call</p>
+            <div className="relative">
+              <h3 className="font-display text-5xl leading-none tracking-tight mb-2">New meeting</h3>
+              <p className="text-paper-50/55 text-sm">Start an instant video call</p>
+            </div>
           </motion.button>
 
           <motion.button
             initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}
             onClick={() => setShowJoin(true)}
-            whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }}
-            className="glass border border-white/8 rounded-2xl p-6 text-left hover:bg-white/5
-                       transition-all group"
+            whileHover={{ y: -3 }} whileTap={{ scale: 0.99 }}
+            className="relative overflow-hidden rounded-[28px] p-8 text-left group bg-paper-50 border border-ink-900/10 hover:border-ink-900/30 shadow-soft transition-colors min-h-[220px] flex flex-col justify-between"
           >
-            <div className="w-12 h-12 bg-dark-500 rounded-xl flex items-center justify-center mb-4
-                            group-hover:bg-dark-400 transition-colors">
-              <Link2 size={22} className="text-white/60" />
+            <div className="flex items-start justify-between">
+              <div className="w-12 h-12 rounded-full border border-ink-900/15 flex items-center justify-center text-ink-900">
+                <Link2 size={19} />
+              </div>
+              <ArrowUpRight size={20} className="text-ink-400 group-hover:text-ink-900 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
             </div>
-            <h3 className="font-semibold text-white text-lg mb-1">Join Meeting</h3>
-            <p className="text-white/40 text-sm">Enter a meeting ID or link</p>
+            <div>
+              <h3 className="font-display text-4xl leading-none tracking-tight text-ink-900 mb-2">Join with a code</h3>
+              <p className="text-ink-500 text-sm">Enter a meeting ID or link</p>
+            </div>
           </motion.button>
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
-          <StatsCard icon={Video}     label="Total Meetings" value={stats.totalMeetings} color="brand" delay={0.2} />
-          <StatsCard icon={Clock}     label="Minutes Spent"  value={stats.totalMinutes}  color="cyan"  delay={0.25} />
-          <StatsCard icon={Users}     label="Participants"   value={meetings.reduce((a, m) => a + (m.participants?.length || 0), 0)} color="green" delay={0.3} />
-          <StatsCard icon={BarChart2} label="Active Now"     value={meetings.filter((m) => m.status === 'active').length} color="orange" delay={0.35} />
+        <div className="grid grid-cols-2 md:grid-cols-4 border-y border-ink-900/10 mb-16">
+          <StatsCard icon={Video}     label="Meetings" value={stats.totalMeetings} color="brand" delay={0.2} />
+          <StatsCard icon={Clock}     label="Minutes"  value={stats.totalMinutes}  color="cyan"  delay={0.25} />
+          <StatsCard icon={Users}     label="People met" value={meetings.reduce((a, m) => a + (m.participants?.length || 0), 0)} color="green" delay={0.3} />
+          <StatsCard icon={BarChart2} label="Live now"     value={meetings.filter((m) => m.status === 'active').length} color="orange" delay={0.35} />
         </div>
 
-        {/* Meetings */}
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}>
-          <h2 className="font-display text-xl font-semibold text-white mb-4">Your Meetings</h2>
+          <div className="flex items-end justify-between mb-4">
+            <h2 className="font-display text-4xl tracking-tight text-ink-900">Your meetings</h2>
+            <span className="font-mono text-xs text-ink-400">{meetings.length} total</span>
+          </div>
           {loading ? (
-            <div className="flex justify-center py-12">
-              <div className="w-8 h-8 border-2 border-brand-500 border-t-transparent rounded-full animate-spin" />
+            <div className="flex justify-center py-16">
+              <div className="w-7 h-7 border-2 border-ink-900/15 border-t-ember-500 rounded-full animate-spin" />
             </div>
           ) : meetings.length === 0 ? (
-            <div className="glass rounded-2xl p-12 text-center">
-              <Video size={40} className="text-white/20 mx-auto mb-4" />
-              <p className="text-white/40">No meetings yet. Start your first one!</p>
+            <div className="border border-dashed border-ink-900/20 rounded-[28px] p-16 text-center">
+              <p className="font-display text-4xl text-ink-900 mb-2">Nothing here yet</p>
+              <p className="text-ink-500 text-sm">Start your first meeting and it will show up here.</p>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div className="border-t border-ink-900/15">
               {meetings.map((m) => (
                 <MeetingCard key={m._id} meeting={m}
                   onJoin={(id) => navigate(`/meeting/${id}`)} />
@@ -154,56 +160,60 @@ export default function DashboardPage() {
         </motion.div>
       </main>
 
-      {/* New Meeting Modal */}
       <AnimatePresence>
         {showNew && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center px-4"
+            className="fixed inset-0 bg-ink-950/60 backdrop-blur-sm z-50 flex items-center justify-center px-4"
             onClick={(e) => e.target === e.currentTarget && setShowNew(false)}
           >
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="glass-dark rounded-3xl p-8 w-full max-w-md border border-white/10"
+              initial={{ scale: 0.96, opacity: 0, y: 10 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.96, opacity: 0, y: 10 }}
+              className="bg-paper-100 shadow-lift rounded-[28px] p-8 w-full max-w-md"
             >
-              <div className="flex justify-between items-start mb-6">
-                <h3 className="font-display text-2xl font-bold text-white">New Meeting</h3>
-                <button onClick={() => setShowNew(false)} className="text-white/40 hover:text-white"><X size={20} /></button>
+              <div className="flex justify-between items-start mb-7">
+                <div>
+                  <p className="eyebrow mb-2">Instant call</p>
+                  <h3 className="font-display text-4xl leading-none tracking-tight text-ink-900">New meeting</h3>
+                </div>
+                <button onClick={() => setShowNew(false)} aria-label="Close" className="w-9 h-9 rounded-full text-ink-500 hover:text-ink-900 hover:bg-ink-900/[0.07] flex items-center justify-center transition-colors"><X size={18} /></button>
               </div>
               <input
                 type="text" value={newTitle} onChange={(e) => setNewTitle(e.target.value)}
                 placeholder="Meeting title (optional)" className="input-field mb-4"
                 onKeyDown={(e) => e.key === 'Enter' && createMeeting()}
               />
-              <button onClick={createMeeting} disabled={creating} className="btn-primary w-full">
-                {creating ? 'Creating...' : 'Start Meeting'}
+              <button onClick={createMeeting} disabled={creating} className="btn-accent w-full py-3.5">
+                {creating ? 'Creating...' : 'Start meeting'}
               </button>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Join Modal */}
       <AnimatePresence>
         {showJoin && (
           <motion.div
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center px-4"
+            className="fixed inset-0 bg-ink-950/60 backdrop-blur-sm z-50 flex items-center justify-center px-4"
             onClick={(e) => e.target === e.currentTarget && setShowJoin(false)}
           >
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
-              className="glass-dark rounded-3xl p-8 w-full max-w-md border border-white/10"
+              initial={{ scale: 0.96, opacity: 0, y: 10 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.96, opacity: 0, y: 10 }}
+              className="bg-paper-100 shadow-lift rounded-[28px] p-8 w-full max-w-md"
             >
-              <div className="flex justify-between items-start mb-6">
-                <h3 className="font-display text-2xl font-bold text-white">Join Meeting</h3>
-                <button onClick={() => setShowJoin(false)} className="text-white/40 hover:text-white"><X size={20} /></button>
+              <div className="flex justify-between items-start mb-7">
+                <div>
+                  <p className="eyebrow mb-2">Enter room</p>
+                  <h3 className="font-display text-4xl leading-none tracking-tight text-ink-900">Join meeting</h3>
+                </div>
+                <button onClick={() => setShowJoin(false)} aria-label="Close" className="w-9 h-9 rounded-full text-ink-500 hover:text-ink-900 hover:bg-ink-900/[0.07] flex items-center justify-center transition-colors"><X size={18} /></button>
               </div>
               <input
                 type="text" value={joinId} onChange={(e) => setJoinId(e.target.value)}
@@ -211,7 +221,7 @@ export default function DashboardPage() {
                 className="input-field mb-4"
                 onKeyDown={(e) => e.key === 'Enter' && joinMeeting()}
               />
-              <button onClick={joinMeeting} className="btn-primary w-full">Join Now</button>
+              <button onClick={joinMeeting} className="btn-accent w-full py-3.5">Join now</button>
             </motion.div>
           </motion.div>
         )}
