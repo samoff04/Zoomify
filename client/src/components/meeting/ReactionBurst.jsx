@@ -1,29 +1,39 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useMeetingStore } from '../../store/meetingStore.js';
 
-export const EMOJIS = ['👍', '❤️', '😂', '🎉', '👏', '🔥', '😮', '🚀'];
+const EMOJIS = ['👍', '❤️', '😂', '🎉', '👏', '🔥', '😮', '🚀'];
+
+function FloatingReaction({ reaction }) {
+  const [drift] = useState(() => ({
+    startX: Math.random() * 80 - 40,
+    endX: Math.random() * 120 - 60,
+  }));
+
+  return (
+    <motion.div
+      initial={{ opacity: 1, y: 0, x: drift.startX, scale: 0.5 }}
+      animate={{ opacity: 0, y: -140, x: drift.endX, scale: 1.4 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 2.5, ease: 'easeOut' }}
+      className="absolute bottom-0 left-1/2 flex flex-col items-center"
+    >
+      <span className="text-4xl drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]">{reaction.emoji}</span>
+      <span className="text-paper-50 text-[10px] font-medium mt-1.5 bg-ink-950/80 backdrop-blur px-2.5 py-0.5 rounded-full">
+        {reaction.userName}
+      </span>
+    </motion.div>
+  );
+}
 
 export default function ReactionBurst() {
-  const { reactions } = useMeetingStore();
+  const reactions = useMeetingStore((s) => s.reactions);
 
   return (
     <div className="fixed bottom-28 left-1/2 -translate-x-1/2 pointer-events-none z-50 w-64">
       <AnimatePresence>
         {reactions.map((r) => (
-          <motion.div
-            key={r.id}
-            initial={{ opacity: 1, y: 0, x: Math.random() * 80 - 40, scale: 0.5 }}
-            animate={{ opacity: 0, y: -140, x: Math.random() * 120 - 60, scale: 1.4 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 2.5, ease: 'easeOut' }}
-            className="absolute bottom-0 left-1/2 flex flex-col items-center"
-          >
-            <span className="text-4xl drop-shadow-[0_6px_14px_rgba(0,0,0,0.45)]">{r.emoji}</span>
-            <span className="text-paper-50 text-[10px] font-medium mt-1.5 bg-ink-950/80 backdrop-blur px-2.5 py-0.5 rounded-full">
-              {r.userName}
-            </span>
-          </motion.div>
+          <FloatingReaction key={r.id} reaction={r} />
         ))}
       </AnimatePresence>
     </div>
@@ -31,11 +41,7 @@ export default function ReactionBurst() {
 }
 
 export function ReactionPicker({ socket, roomId, onClose }) {
-  const { addReaction } = useMeetingStore();
-
   const sendReaction = (emoji) => {
-    const reaction = { id: Date.now().toString(), emoji, userName: 'You' };
-    addReaction(reaction);
     socket?.emit('reaction:send', { roomId, emoji });
     onClose();
   };

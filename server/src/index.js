@@ -15,12 +15,24 @@ import { apiLimiter } from './middleware/rateLimit.middleware.js';
 
 dotenv.config();
 
+if (!process.env.JWT_SECRET) {
+  console.error('Missing JWT_SECRET. Copy .env.example to .env and set it.');
+  process.exit(1);
+}
+
+const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
+  .split(',')
+  .map((o) => o.trim());
+const isLocalOrigin = (o) => /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(o);
+const checkOrigin = (origin, cb) =>
+  cb(null, !origin || allowedOrigins.includes(origin) || (process.env.NODE_ENV !== 'production' && isLocalOrigin(origin)));
+
 const app = express();
 const httpServer = http.createServer(app);
 
 const io = new Server(httpServer, {
   cors: {
-    origin: process.env.CLIENT_URL || 'http://localhost:5173',
+    origin: checkOrigin,
     methods: ['GET', 'POST'],
     credentials: true,
   },
@@ -31,7 +43,7 @@ connectDB();
 
 app.use(helmet());
 app.use(cors({
-  origin: process.env.CLIENT_URL || 'http://localhost:5173',
+  origin: checkOrigin,
   credentials: true,
 }));
 app.use(morgan('dev'));

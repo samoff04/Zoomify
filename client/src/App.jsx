@@ -22,9 +22,7 @@ export default function App() {
           <Route path="/dashboard" element={
             <ProtectedRoute><DashboardPage /></ProtectedRoute>
           } />
-          <Route path="/meeting/:roomId" element={
-            <ProtectedRoute><MeetingPage /></ProtectedRoute>
-          } />
+          <Route path="/meeting/:roomId" element={<MeetingPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </SocketProvider>

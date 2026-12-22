@@ -49,13 +49,20 @@ export default function DashboardPage() {
   };
 
   const joinMeeting = () => {
-    if (!joinId.trim()) return toast.error('Enter a meeting ID');
-    navigate(`/meeting/${joinId.trim()}`);
+    const raw = joinId.trim();
+    if (!raw) return toast.error('Enter a meeting ID or link');
+    const match = raw.match(/(?:join|meeting)\/([A-Za-z0-9-]+)/) || raw.match(/^([A-Za-z0-9-]+)$/);
+    if (!match) return toast.error('That does not look like a meeting ID or link');
+    navigate(`/join/${match[1]}`);
   };
 
-  const copyLink = (roomId) => {
-    navigator.clipboard.writeText(`${window.location.origin}/join/${roomId}`);
-    toast.success('Link copied!');
+  const copyLink = async (roomId) => {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/join/${roomId}`);
+      toast.success('Meeting link copied');
+    } catch {
+      toast.error('Could not copy the link');
+    }
   };
 
   const initials = user?.name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2) || 'U';
@@ -153,7 +160,8 @@ export default function DashboardPage() {
             <div className="border-t border-ink-900/15">
               {meetings.map((m) => (
                 <MeetingCard key={m._id} meeting={m}
-                  onJoin={(id) => navigate(`/meeting/${id}`)} />
+                  onJoin={(id) => navigate(`/meeting/${id}`)}
+                  onCopy={copyLink} />
               ))}
             </div>
           )}

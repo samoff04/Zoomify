@@ -6,6 +6,8 @@ const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
+const PUBLIC_AUTH_CALLS = ['/auth/login', '/auth/register', '/auth/me'];
+
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('zoomify_token');
   if (token) config.headers.Authorization = `Bearer ${token}`;
@@ -15,10 +17,12 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (res) => res,
   (err) => {
-    if (err.response?.status === 401) {
+    const url = err.config?.url || '';
+    const isAuthCall = PUBLIC_AUTH_CALLS.some((path) => url.includes(path));
+    if (err.response?.status === 401 && !isAuthCall) {
       localStorage.removeItem('zoomify_token');
       localStorage.removeItem('zoomify_user');
-      window.location.href = '/login';
+      if (window.location.pathname !== '/login') window.location.href = '/login';
     }
     return Promise.reject(err);
   }

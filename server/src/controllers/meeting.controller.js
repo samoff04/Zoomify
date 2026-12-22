@@ -27,14 +27,24 @@ export const createMeeting = async (req, res, next) => {
 export const getMeeting = async (req, res, next) => {
   try {
     const meeting = await Meeting.findOne({ roomId: req.params.roomId })
-      .populate('host', 'name email avatar')
-      .populate('participants.user', 'name email avatar');
+      .populate('host', 'name');
 
     if (!meeting) {
       return res.status(404).json({ success: false, message: 'Meeting not found' });
     }
 
-    res.json({ success: true, meeting });
+    res.json({
+      success: true,
+      meeting: {
+        roomId: meeting.roomId,
+        title: meeting.title,
+        status: meeting.status,
+        startedAt: meeting.startedAt,
+        duration: meeting.duration,
+        host: meeting.host ? { _id: meeting.host._id, name: meeting.host.name } : null,
+        participants: meeting.participants.map((p) => ({ name: p.name })),
+      },
+    });
   } catch (err) {
     next(err);
   }
@@ -70,8 +80,12 @@ export const endMeeting = async (req, res, next) => {
       return res.status(403).json({ success: false, message: 'Only host can end the meeting' });
     }
 
+    if (meeting.status === 'ended') {
+      return res.json({ success: true, message: 'Meeting already ended', meeting });
+    }
+
     const duration = meeting.startedAt
-      ? Math.floor((Date.now() - meeting.startedAt.getTime()) / 60000)
+      ? Math.max(1, Math.round((Date.now() - meeting.startedAt.getTime()) / 60000))
       : 0;
 
     meeting.status = 'ended';
@@ -91,7 +105,7 @@ export const endMeeting = async (req, res, next) => {
 
 export const saveAiNotes = async (req, res, next) => {
   try {
-    const { notes } = req.body;
+    const notes = typeof req.body.notes === 'string' ? req.body.notes.slice(0, 10000) : '';
     const meeting = await Meeting.findOneAndUpdate(
       { roomId: req.params.roomId },
       { aiNotes: notes },

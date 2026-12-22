@@ -1,37 +1,92 @@
-import { useState, useCallback, useRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { useMeetingStore } from '../store/meetingStore.js';
+import { saveNotesAPI } from '../api/meeting.api.js';
 import toast from 'react-hot-toast';
 
-const NOTE_TEMPLATES = [
-  (names, dur) => `📋 Meeting Summary\n\nParticipants: ${names}\nDuration: ${dur} minutes\n\nKey Points Discussed:\n• Project timeline reviewed and milestones confirmed\n• Action items assigned to team members\n• Next steps agreed upon\n\nDecisions Made:\n• Approach finalized for upcoming sprint\n• Budget allocation approved for Q3\n\nAction Items:\n• Follow up on deliverables by end of week\n• Schedule next sync meeting\n• Share meeting notes with stakeholders`,
-  (names, dur) => `📋 Meeting Notes\n\nAttendees: ${names}\nTime: ${dur} min\n\nAgenda Covered:\n1. Status update on current sprint\n2. Blockers and dependencies\n3. Planning for next phase\n\nOutcomes:\n• All blockers identified and owners assigned\n• Sprint velocity tracking well\n• New feature specs shared for review\n\nNext Meeting: Schedule within 1 week`,
-];
+const ACTION_RE = /\b(todo|to-do|action item|follow[- ]?up|need to|needs to|must|please|deadline|assign|owner|send|share|schedule|review|by (?:eod|tomorrow|monday|tuesday|wednesday|thursday|friday|next week))\b/i;
+const DECISION_RE = /\b(decid|agreed?|approved?|final(?:ised|ized)?|confirmed?|let'?s go with|go with|sounds good)\b/i;
 
-export const useAiNotes = (socket, roomId, participants) => {
+const clip = (text, max = 140) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
+
+const buildNotes = ({ title, names, minutes, messages, reactionTotals }) => {
+  const lines = [];
+  lines.push(`📋 ${title || 'Meeting'} — Notes`);
+  lines.push('');
+  lines.push(`Date: ${new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`);
+  lines.push(`Duration: ${minutes} min`);
+  lines.push(`Participants (${names.length}): ${names.join(', ')}`);
+
+  const actions = messages.filter((m) => ACTION_RE.test(m.message));
+  const decisions = messages.filter((m) => DECISION_RE.test(m.message) && !ACTION_RE.test(m.message));
+  const used = new Set([...actions, ...decisions]);
+  const highlights = messages
+    .filter((m) => !used.has(m) && m.message.length > 25)
+    .sort((a, b) => b.message.length - a.message.length)
+    .slice(0, 4);
+
+  if (decisions.length) {
+    lines.push('', 'Decisions');
+    decisions.slice(0, 6).forEach((m) => lines.push(`• ${clip(m.message)} (${m.sender})`));
+  }
+
+  if (actions.length) {
+    lines.push('', 'Action items');
+    actions.slice(0, 8).forEach((m) => lines.push(`• ${clip(m.message)} (${m.sender})`));
+  }
+
+  if (highlights.length) {
+    lines.push('', 'Chat highlights');
+    highlights.forEach((m) => lines.push(`• ${clip(m.message)} (${m.sender})`));
+  }
+
+  if (!messages.length) {
+    lines.push('', 'No chat activity was captured. Messages sent in chat are summarised here as decisions, action items and highlights.');
+  }
+
+  const reactions = Object.entries(reactionTotals);
+  if (reactions.length) {
+    lines.push('', `Reactions: ${reactions.map(([emoji, count]) => `${emoji} ×${count}`).join('  ')}`);
+  }
+
+  lines.push('', `Messages exchanged: ${messages.length}`);
+  return lines.join('\n');
+};
+
+export const useAiNotes = (socket, roomId, participants, meta = {}) => {
   const [generating, setGenerating] = useState(false);
   const [showNotes, setShowNotes]   = useState(false);
   const { aiNotes, setAiNotes }     = useMeetingStore();
-  const startTimeRef = useRef(Date.now());
+  const [startTime] = useState(() => Date.now());
+  const metaRef = useRef(meta);
+  const participantsRef = useRef(participants);
+
+  useEffect(() => {
+    metaRef.current = meta;
+    participantsRef.current = participants;
+  });
 
   const generateNotes = useCallback(async () => {
     setGenerating(true);
-    toast.loading('AI is generating meeting notes...', { id: 'ai-notes' });
+    toast.loading('Writing meeting notes...', { id: 'ai-notes' });
 
-    await new Promise((r) => setTimeout(r, 1800));
+    await new Promise((r) => setTimeout(r, 900));
 
-    const names = participants.length
-      ? participants.map((p) => p.userName).join(', ')
-      : 'Team Members';
-    const duration = Math.floor((Date.now() - startTimeRef.current) / 60000) || 1;
-    const template = NOTE_TEMPLATES[Math.floor(Math.random() * NOTE_TEMPLATES.length)];
-    const notes = template(names, duration);
+    const { messages, reactionTotals } = useMeetingStore.getState();
+    const { title, selfName } = metaRef.current;
+    const names = Array.from(
+      new Set([selfName, ...participantsRef.current.map((p) => p.userName)].filter(Boolean))
+    );
+    const minutes = Math.max(1, Math.round((Date.now() - startTime) / 60000));
+
+    const notes = buildNotes({ title, names, minutes, messages, reactionTotals });
 
     setAiNotes(notes);
     socket?.emit('notes:update', { roomId, notes });
+    saveNotesAPI(roomId, notes).catch(() => {});
     setGenerating(false);
     setShowNotes(true);
-    toast.success('AI notes generated!', { id: 'ai-notes' });
-  }, [socket, roomId, participants, setAiNotes]);
+    toast.success('Notes ready', { id: 'ai-notes' });
+  }, [socket, roomId, setAiNotes, startTime]);
 
   return { aiNotes, setAiNotes, generating, showNotes, setShowNotes, generateNotes };
 };

@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export const useMeetingStore = create((set, get) => ({
+export const useMeetingStore = create((set) => ({
   peers: {},
   addPeer: (socketId, data) =>
     set((s) => ({ peers: { ...s.peers, [socketId]: data } })),
@@ -11,9 +11,11 @@ export const useMeetingStore = create((set, get) => ({
       return { peers };
     }),
   updatePeer: (socketId, updates) =>
-    set((s) => ({
-      peers: { ...s.peers, [socketId]: { ...s.peers[socketId], ...updates } },
-    })),
+    set((s) =>
+      s.peers[socketId]
+        ? { peers: { ...s.peers, [socketId]: { ...s.peers[socketId], ...updates } } }
+        : s
+    ),
   clearPeers: () => set({ peers: {} }),
 
   audioEnabled: true,
@@ -30,8 +32,15 @@ export const useMeetingStore = create((set, get) => ({
   clearMessages: () => set({ messages: [] }),
 
   reactions: [],
+  reactionTotals: {},
   addReaction: (reaction) => {
-    set((s) => ({ reactions: [...s.reactions, reaction] }));
+    set((s) => ({
+      reactions: [...s.reactions, reaction],
+      reactionTotals: {
+        ...s.reactionTotals,
+        [reaction.emoji]: (s.reactionTotals[reaction.emoji] || 0) + 1,
+      },
+    }));
     setTimeout(() => {
       set((s) => ({ reactions: s.reactions.filter((r) => r.id !== reaction.id) }));
     }, 3000);
@@ -52,7 +61,7 @@ export const useMeetingStore = create((set, get) => ({
   setMeetingInfo: (info) => set({ meetingInfo: info }),
 
   reset: () => set({
-    peers: {}, messages: [], reactions: [], aiNotes: '',
+    peers: {}, messages: [], reactions: [], reactionTotals: {}, aiNotes: '',
     audioEnabled: true, videoEnabled: true, screenSharing: false,
     focusMode: false, speakingPeers: new Set(), meetingInfo: null,
   }),

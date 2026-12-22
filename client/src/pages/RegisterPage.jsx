@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { User, Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -9,10 +9,13 @@ import toast from 'react-hot-toast';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
-  const { register } = useAuth();
+  const location = useLocation();
+  const { register, isAuthenticated, loading: authLoading } = useAuth();
   const [form, setForm]       = useState({ name: '', email: '', password: '' });
   const [show, setShow]       = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const redirectTo = location.state?.from || '/dashboard';
 
   const handleChange = (e) => setForm((p) => ({ ...p, [e.target.name]: e.target.value }));
 
@@ -23,7 +26,7 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       await register(form);
-      navigate('/dashboard');
+      navigate(location.state?.from || '/dashboard', { replace: true });
     } catch (err) {
       toast.error(err.response?.data?.message || 'Registration failed');
     } finally {
@@ -37,6 +40,8 @@ export default function RegisterPage() {
 
   const strengthColors = ['', 'bg-ember-500', 'bg-ember-300', 'bg-moss-500'];
   const strengthLabels = ['', 'Weak', 'Fair', 'Strong'];
+
+  if (!authLoading && isAuthenticated) return <Navigate to={redirectTo} replace />;
 
   return (
     <div className="min-h-screen bg-paper-100 grid lg:grid-cols-[1fr_1.05fr]">

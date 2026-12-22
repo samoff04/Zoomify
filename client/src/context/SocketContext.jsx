@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { io } from 'socket.io-client';
 import { useAuth } from './AuthContext.jsx';
 
@@ -6,28 +6,38 @@ const SocketContext = createContext(null);
 
 export const SocketProvider = ({ children }) => {
   const { user } = useAuth();
-  const socketRef = useRef(null);
+  const userId = user?._id || null;
+  const userName = user?.name || 'Guest';
   const [connected, setConnected] = useState(false);
 
+  const socket = useMemo(
+    () =>
+      io(import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000', {
+        autoConnect: false,
+        auth: { token: localStorage.getItem('zoomify_token'), name: userName },
+        transports: ['websocket', 'polling'],
+        reconnectionAttempts: 10,
+        reconnectionDelay: 1000,
+      }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [userId, userName]
+  );
+
   useEffect(() => {
-    const token = localStorage.getItem('zoomify_token');
-    socketRef.current = io(import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000', {
-      auth: { token, name: user?.name || 'Guest' },
-      transports: ['websocket', 'polling'],
-      reconnectionAttempts: 5,
-      reconnectionDelay: 1000,
-    });
-
-    socketRef.current.on('connect',    () => setConnected(true));
-    socketRef.current.on('disconnect', () => setConnected(false));
-
+    const onConnect = () => setConnected(true);
+    const onDisconnect = () => setConnected(false);
+    socket.on('connect', onConnect);
+    socket.on('disconnect', onDisconnect);
+    socket.connect();
     return () => {
-      socketRef.current?.disconnect();
+      socket.off('connect', onConnect);
+      socket.off('disconnect', onDisconnect);
+      socket.disconnect();
     };
-  }, [user]);
+  }, [socket]);
 
   return (
-    <SocketContext.Provider value={{ socket: socketRef.current, connected }}>
+    <SocketContext.Provider value={{ socket, connected }}>
       {children}
     </SocketContext.Provider>
   );

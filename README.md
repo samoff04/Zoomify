@@ -1,6 +1,6 @@
 # Zoomify
 
-A real-time video conferencing application built with the MERN stack and WebRTC, featuring video calls, live chat, AI meeting notes, and interactive meeting controls.
+A real-time video meeting app built with the MERN stack and WebRTC, featuring video calls, guest invite links, live chat, screen sharing, and auto-generated meeting notes.
 
 ## Tech Stack
 
@@ -18,15 +18,16 @@ A real-time video conferencing application built with the MERN stack and WebRTC,
 
 ## Features
 
-- Real-time audio and video calls using WebRTC.
-- Meeting creation and joining through unique room IDs.
-- Socket.io-based signaling and real-time communication.
-- Live chat and screen sharing.
-- AI-generated meeting summaries and action items.
-- Interactive emoji reactions with physics-based animations.
-- Focus Mode with active speaker highlighting.
-- Meeting history and activity dashboard.
-- JWT authentication and protected routes.
+- Peer-to-peer audio and video calls using WebRTC, with up to 10 participants per room.
+- Create meetings and share an invite link. Join as a registered user or as a guest.
+- Join still works when the camera or microphone is blocked or unavailable.
+- Live chat with an unread badge, saved to the meeting record.
+- Screen sharing.
+- Meeting notes generated from the call: participants, duration, decisions, action items and reactions. These are rule-based, not an LLM.
+- Animated emoji reactions.
+- Focus Mode that dims everyone except the active speaker.
+- Meetings end automatically when the room is empty. Meeting history and stats are shown on the dashboard.
+- JWT authentication, protected routes and server-side room validation.
 - Responsive interface with smooth animations.
 
 ## Getting Started

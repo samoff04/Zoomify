@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, SearchX } from 'lucide-react';
 import { getMeetingAPI } from '../api/meeting.api.js';
@@ -11,7 +11,7 @@ import toast from 'react-hot-toast';
 export default function JoinPage() {
   const { roomId }  = useParams();
   const navigate    = useNavigate();
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, loading: authLoading } = useAuth();
 
   const [meeting, setMeeting]     = useState(null);
   const [guestName, setGuestName] = useState('');
@@ -26,15 +26,27 @@ export default function JoinPage() {
   }, [roomId]);
 
   const handleJoin = () => {
-    if (!isAuthenticated && !guestName.trim()) {
-      return toast.error('Enter your name to join');
-    }
-    navigate(`/meeting/${roomId}`, { state: { guestName: guestName || user?.name } });
+    const name = (guestName.trim() || user?.name || '').slice(0, 50);
+    if (!name) return toast.error('Enter your name to join');
+    navigate(`/meeting/${roomId}`, { state: { guestName: name } });
   };
 
-  if (loading) return (
+  if (loading || authLoading) return (
     <div className="min-h-screen bg-paper-100 flex items-center justify-center">
       <LogoMark className="w-12 h-12 animate-pulse-soft" />
+    </div>
+  );
+
+  if (meeting?.status === 'ended') return (
+    <div className="min-h-screen bg-paper-100 flex items-center justify-center px-4 text-center">
+      <div>
+        <p className="eyebrow mb-3">Meeting ended</p>
+        <h2 className="font-display text-5xl tracking-tight text-ink-900 mb-3">{meeting.title}</h2>
+        <p className="text-ink-500 mb-9">This meeting has already finished.</p>
+        <button onClick={() => navigate(isAuthenticated ? '/dashboard' : '/')} className="btn-primary">
+          {isAuthenticated ? 'Back to dashboard' : 'Go home'}
+        </button>
+      </div>
     </div>
   );
 
@@ -93,7 +105,7 @@ export default function JoinPage() {
 
             {!isAuthenticated && (
               <p className="text-center text-ink-500 text-xs mt-5">
-                Have an account? <a href="/login" className="text-ink-900 underline underline-offset-4">Sign in</a> for more features
+                Have an account? <Link to="/login" state={{ from: `/join/${roomId}` }} className="text-ink-900 underline underline-offset-4">Sign in</Link> for more features
               </p>
             )}
           </div>

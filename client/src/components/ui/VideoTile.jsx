@@ -1,15 +1,23 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { MicOff, VideoOff } from 'lucide-react';
+import { MicOff, VideoOff, Play, MonitorUp } from 'lucide-react';
 
-export default function VideoTile({ stream, userName, muted = false, audioEnabled = true, videoEnabled = true, speaking = false, isLocal = false, size = 'normal' }) {
+export default function VideoTile({ stream, userName, muted = false, audioEnabled = true, videoEnabled = true, speaking = false, isLocal = false, presenting = false, size = 'normal' }) {
   const videoRef = useRef(null);
+  const [blocked, setBlocked] = useState(false);
 
   useEffect(() => {
-    if (videoRef.current && stream) {
-      videoRef.current.srcObject = stream;
-    }
+    const video = videoRef.current;
+    if (!video || !stream) return;
+    video.srcObject = stream;
+    setBlocked(false);
+    const attempt = video.play();
+    if (attempt?.catch) attempt.catch(() => setBlocked(true));
   }, [stream]);
+
+  const resume = () => {
+    videoRef.current?.play().then(() => setBlocked(false)).catch(() => {});
+  };
 
   const initials = userName
     ? userName.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)
@@ -33,7 +41,7 @@ export default function VideoTile({ stream, userName, muted = false, audioEnable
         autoPlay
         playsInline
         muted={muted || isLocal}
-        className={`w-full h-full object-cover ${showVideo ? '' : 'hidden'} ${isLocal ? '-scale-x-100' : ''}`}
+        className={`w-full h-full ${presenting ? 'object-contain bg-ink-950' : 'object-cover'} ${showVideo ? '' : 'hidden'} ${isLocal && !presenting ? '-scale-x-100' : ''}`}
       />
 
       {!showVideo && (
@@ -43,6 +51,18 @@ export default function VideoTile({ stream, userName, muted = false, audioEnable
             {initials}
           </div>
         </div>
+      )}
+
+      {blocked && showVideo && (
+        <button onClick={resume} className="absolute inset-0 flex items-center justify-center bg-ink-950/60 text-paper-50 text-sm gap-2">
+          <Play size={18} /> Tap to play
+        </button>
+      )}
+
+      {presenting && (
+        <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 bg-ember-500 text-white text-[11px] font-medium rounded-full px-2.5 py-1">
+          <MonitorUp size={12} /> Presenting
+        </span>
       )}
 
       <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent px-4 pt-10 pb-3.5">

@@ -6,7 +6,7 @@ const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser]       = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !!localStorage.getItem('zoomify_token'));
 
   useEffect(() => {
     const token = localStorage.getItem('zoomify_token');
@@ -18,8 +18,6 @@ export const AuthProvider = ({ children }) => {
           localStorage.removeItem('zoomify_user');
         })
         .finally(() => setLoading(false));
-    } else {
-      setLoading(false);
     }
   }, []);
 
@@ -40,7 +38,11 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   const logout = useCallback(async () => {
-    try { await logoutAPI(); } catch {}
+    try {
+      await logoutAPI();
+    } catch {
+      localStorage.removeItem('zoomify_token');
+    }
     localStorage.removeItem('zoomify_token');
     setUser(null);
     toast.success('Logged out successfully');

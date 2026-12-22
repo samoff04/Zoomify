@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext.jsx';
 import { motion } from 'framer-motion';
 import { ArrowRight, Mic, Video, MessageSquare, Smile, Sparkles, PhoneOff, Check } from 'lucide-react';
 import Logo from '../components/ui/Logo.jsx';
@@ -200,6 +201,7 @@ const FEATURES = [
 ];
 
 export default function LandingPage() {
+  const { isAuthenticated } = useAuth();
   return (
     <div className="relative min-h-screen bg-paper-100 overflow-x-hidden grain">
       <div className="absolute inset-x-0 top-0 h-[900px] dot-grid opacity-70 [mask-image:radial-gradient(70%_60%_at_50%_0%,#000,transparent)] pointer-events-none" />
@@ -212,8 +214,14 @@ export default function LandingPage() {
             <a href="#how" className="hover:text-ink-900 transition-colors">How it works</a>
           </div>
           <div className="flex items-center gap-2.5">
-            <Link to="/login" className="btn-ghost py-2 px-5 text-sm">Sign in</Link>
-            <Link to="/register" className="btn-primary py-2 px-5 text-sm">Get started</Link>
+            {isAuthenticated ? (
+              <Link to="/dashboard" className="btn-primary py-2 px-5 text-sm">Dashboard</Link>
+            ) : (
+              <>
+                <Link to="/login" className="btn-ghost py-2 px-5 text-sm">Sign in</Link>
+                <Link to="/register" className="btn-primary py-2 px-5 text-sm">Get started</Link>
+              </>
+            )}
           </div>
         </div>
       </nav>
@@ -239,12 +247,12 @@ export default function LandingPage() {
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link to="/register">
+            <Link to={isAuthenticated ? '/dashboard' : '/register'}>
               <motion.button whileTap={{ scale: 0.97 }} className="btn-accent text-[15px] px-8 py-3.5 w-full sm:w-auto">
-                Start for free <ArrowRight size={17} />
+                {isAuthenticated ? 'Open dashboard' : 'Start for free'} <ArrowRight size={17} />
               </motion.button>
             </Link>
-            <Link to="/login">
+            <Link to={isAuthenticated ? '/dashboard' : '/login'}>
               <motion.button whileTap={{ scale: 0.97 }} className="btn-ghost text-[15px] px-8 py-3.5 w-full sm:w-auto">
                 Join a meeting
               </motion.button>
@@ -340,9 +348,9 @@ export default function LandingPage() {
               Your next meeting,<br /><em>quieter.</em>
             </h2>
             <p className="text-white/80 mb-10 max-w-md mx-auto text-lg">Create a free account and start your first call in seconds.</p>
-            <Link to="/register">
+            <Link to={isAuthenticated ? '/dashboard' : '/register'}>
               <motion.button whileTap={{ scale: 0.97 }} className="inline-flex items-center gap-2 bg-ink-900 hover:bg-ink-700 text-paper-50 font-medium text-[15px] px-9 py-4 rounded-full transition-colors">
-                Create free account <ArrowRight size={17} />
+                {isAuthenticated ? 'Go to dashboard' : 'Create free account'} <ArrowRight size={17} />
               </motion.button>
             </Link>
           </div>

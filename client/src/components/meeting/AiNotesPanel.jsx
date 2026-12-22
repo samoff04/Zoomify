@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { X, Sparkles, Copy, Download } from 'lucide-react';
 import toast from 'react-hot-toast';
 
-export default function AiNotesPanel({ notes, generating, onGenerate, onClose, onUpdate }) {
+export default function AiNotesPanel({ notes, generating, onGenerate, onClose }) {
   const copyNotes = () => {
     navigator.clipboard.writeText(notes);
     toast.success('Notes copied to clipboard!');

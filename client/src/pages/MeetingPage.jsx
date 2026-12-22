@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { useParams, useNavigate, useLocation } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useParams, useNavigate, useLocation, Navigate } from 'react-router-dom';
+import { AnimatePresence } from 'framer-motion';
 import { Copy, Users, Eye } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useSocket } from '../context/SocketContext.jsx';
@@ -8,7 +8,8 @@ import { useMeetingStore } from '../store/meetingStore.js';
 import { useMedia } from '../hooks/useMedia.js';
 import { useWebRTC } from '../hooks/useWebRTC.js';
 import { useAiNotes } from '../hooks/useAiNotes.js';
-import { getMeetingAPI, endMeetingAPI } from '../api/meeting.api.js';
+import { useSpeaking } from '../hooks/useSpeaking.js';
+import { getMeetingAPI } from '../api/meeting.api.js';
 import VideoTile from '../components/ui/VideoTile.jsx';
 import MeetingControls from '../components/meeting/MeetingControls.jsx';
 import ChatPanel from '../components/meeting/ChatPanel.jsx';
@@ -21,114 +22,193 @@ export default function MeetingPage() {
   const { roomId }   = useParams();
   const navigate     = useNavigate();
   const location     = useLocation();
-  const { user }     = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { socket }   = useSocket();
 
-  const {
-    peers, updatePeer, setSpeaking, speakingPeers,
-    audioEnabled, videoEnabled, screenSharing, focusMode,
-    toggleAudio, toggleVideo, toggleFocusMode, reset,
-  } = useMeetingStore();
+  const guestName = location.state?.guestName;
+  const userName  = user?.name || guestName || 'Guest';
+  const canJoin   = !authLoading && (!!user || !!guestName);
+
+  const { peers, speakingPeers, focusMode, toggleFocusMode, reset } = useMeetingStore();
 
   const {
-    localStream, localVideoRef, startMedia,
-    toggleAudio: mediaToggleAudio,
-    toggleVideo: mediaToggleVideo,
-    startScreenShare, stopScreenShare, stopMedia,
+    localStream, screenStream, screenSharing,
     audioEnabled: localAudio, videoEnabled: localVideo,
+    startMedia, toggleAudio: mediaToggleAudio, toggleVideo: mediaToggleVideo,
+    getCameraTrack, startScreenShare, stopScreenShare, stopMedia,
   } = useMedia();
 
-  const { replaceTrack } = useWebRTC(socket, localStream, roomId);
+  const { replaceVideoTrack } = useWebRTC(socket, localStream, roomId);
 
   const [meetingInfo, setMeetingInfo]     = useState(null);
+  const [mediaReady, setMediaReady]       = useState(false);
   const [joined, setJoined]               = useState(false);
   const [showChat, setShowChat]           = useState(false);
-  const [showNotes, setShowNotes]         = useState(false);
   const [showReactions, setShowReactions] = useState(false);
+  const [unread, setUnread]               = useState(0);
   const [elapsed, setElapsed]             = useState(0);
 
-  const userName = user?.name || location.state?.guestName || 'Guest';
-  const userId   = user?._id || null;
-  const peerList = Object.values(peers);
-
-  const { aiNotes, setAiNotes, generating, showNotes: notesVisible,
-          setShowNotes: setNotesVisible, generateNotes } = useAiNotes(socket, roomId, peerList);
+  const chatOpenRef = useRef(false);
+  const stateRef    = useRef({});
+  const leavingRef  = useRef(false);
+  const peerList    = Object.values(peers);
 
   useEffect(() => {
-    if (!joined) return;
+    stateRef.current = { audio: localAudio, video: localVideo, userName };
+  });
+
+  const { aiNotes, generating, showNotes: notesVisible,
+          setShowNotes: setNotesVisible, generateNotes } =
+    useAiNotes(socket, roomId, peerList, { title: meetingInfo?.title, selfName: userName });
+
+  const localSpeaking = useSpeaking(localStream);
+
+  useEffect(() => {
+    if (!joined) return undefined;
     const t = setInterval(() => setElapsed((p) => p + 1), 1000);
     return () => clearInterval(t);
   }, [joined]);
 
-  const formatTime = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  const formatTime = (s) => {
+    const h = Math.floor(s / 3600);
+    const m = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+    const sec = String(s % 60).padStart(2, '0');
+    return h ? `${h}:${m}:${sec}` : `${m}:${sec}`;
+  };
+
+  const exitTo = useCallback((message, isError = false) => {
+    if (message) (isError ? toast.error : toast)(message);
+    navigate(user ? '/dashboard' : '/', { replace: true });
+  }, [navigate, user]);
 
   useEffect(() => {
+    if (!canJoin) return undefined;
     let cancelled = false;
 
-    const setup = async () => {
-      const stream = await startMedia();
-      if (cancelled || !stream) return;
-
-      getMeetingAPI(roomId)
-        .then(({ data }) => setMeetingInfo(data.meeting))
-        .catch(() => toast.error('Meeting not found'));
-
-      if (socket) {
-        socket.emit('room:join', { roomId, userName, userId });
-        setJoined(true);
-        toast.success('Joined meeting!');
+    (async () => {
+      try {
+        const { data } = await getMeetingAPI(roomId);
+        if (cancelled) return;
+        if (data.meeting.status === 'ended') {
+          exitTo('This meeting has already ended', true);
+          return;
+        }
+        setMeetingInfo(data.meeting);
+      } catch (err) {
+        if (cancelled) return;
+        if (err.response?.status === 404) {
+          exitTo('Meeting not found', true);
+          return;
+        }
       }
-    };
+      await startMedia();
+      if (!cancelled) setMediaReady(true);
+    })();
 
-    setup();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [socket]);  
+    return () => { cancelled = true; };
+  }, [canJoin, roomId, startMedia, exitTo]);
 
   useEffect(() => {
-    if (!socket) return;
+    if (!socket || !mediaReady) return undefined;
 
-    const onMediaToggle = ({ socketId, audio, video }) => {
-      updatePeer(socketId, { audio, video });
+    const join = () => {
+      const { audio, video, userName: name } = stateRef.current;
+      socket.emit('room:join', { roomId, userName: name, audio, video });
     };
-    const onSpeaking = ({ socketId, speaking }) => setSpeaking(socketId, speaking);
-    const onReaction = (reaction) => useMeetingStore.getState().addReaction(reaction);
-    const onNotesUpdated = ({ notes }) => setAiNotes(notes);
+    const onParticipants = () => setJoined(true);
+    const onError = ({ message }) => exitTo(message, true);
 
-    socket.on('peer:media-toggle',  onMediaToggle);
-    socket.on('peer:speaking',      onSpeaking);
-    socket.on('reaction:received',  onReaction);
-    socket.on('notes:updated',      onNotesUpdated);
+    socket.on('room:participants', onParticipants);
+    socket.on('room:error', onError);
+    socket.on('connect', join);
+    if (socket.connected) join();
 
     return () => {
-      socket.off('peer:media-toggle',  onMediaToggle);
-      socket.off('peer:speaking',      onSpeaking);
-      socket.off('reaction:received',  onReaction);
-      socket.off('notes:updated',      onNotesUpdated);
+      socket.off('room:participants', onParticipants);
+      socket.off('room:error', onError);
+      socket.off('connect', join);
+      socket.emit('room:leave');
     };
-  }, [socket, updatePeer, setSpeaking, setAiNotes]);
+  }, [socket, mediaReady, roomId, exitTo]);
+
+  useEffect(() => {
+    if (!socket) return undefined;
+
+    const onMessage = (msg) => {
+      useMeetingStore.getState().addMessage(msg);
+      if (!chatOpenRef.current && msg.senderId !== socket.id) setUnread((n) => n + 1);
+    };
+    const onMediaToggle = ({ socketId, audio, video }) => {
+      useMeetingStore.getState().updatePeer(socketId, { audio, video });
+    };
+    const onScreen = ({ socketId, sharing }) => {
+      useMeetingStore.getState().updatePeer(socketId, { screen: sharing });
+    };
+    const onSpeaking = ({ socketId, speaking }) => {
+      useMeetingStore.getState().setSpeaking(socketId, speaking);
+    };
+    const onReaction = (reaction) => useMeetingStore.getState().addReaction(reaction);
+    const onNotesUpdated = ({ notes }) => useMeetingStore.getState().setAiNotes(notes);
+    const onJoined = ({ userName: name }) => toast(`${name} joined`, { icon: '👋' });
+    const onLeft = ({ userName: name }) => {
+      if (name) toast(`${name} left`);
+    };
+
+    socket.on('chat:message',      onMessage);
+    socket.on('peer:media-toggle', onMediaToggle);
+    socket.on('peer:screen',       onScreen);
+    socket.on('peer:speaking',     onSpeaking);
+    socket.on('reaction:received', onReaction);
+    socket.on('notes:updated',     onNotesUpdated);
+    socket.on('peer:joined',       onJoined);
+    socket.on('peer:left',         onLeft);
+
+    return () => {
+      socket.off('chat:message',      onMessage);
+      socket.off('peer:media-toggle', onMediaToggle);
+      socket.off('peer:screen',       onScreen);
+      socket.off('peer:speaking',     onSpeaking);
+      socket.off('reaction:received', onReaction);
+      socket.off('notes:updated',     onNotesUpdated);
+      socket.off('peer:joined',       onJoined);
+      socket.off('peer:left',         onLeft);
+    };
+  }, [socket]);
+
+  useEffect(() => {
+    if (!joined) return;
+    socket?.emit(localSpeaking ? 'speaking:start' : 'speaking:stop', { roomId });
+  }, [localSpeaking, joined, socket, roomId]);
+
+  useEffect(() => () => {
+    useMeetingStore.getState().reset();
+  }, []);
 
   const handleToggleAudio = () => {
-    mediaToggleAudio();
-    socket?.emit('media:toggle', { roomId, audio: !localAudio, video: localVideo });
+    const next = mediaToggleAudio();
+    if (next !== null) socket?.emit('media:toggle', { roomId, audio: next, video: localVideo });
   };
 
   const handleToggleVideo = () => {
-    mediaToggleVideo();
-    socket?.emit('media:toggle', { roomId, audio: localAudio, video: !localVideo });
+    const next = mediaToggleVideo();
+    if (next !== null) socket?.emit('media:toggle', { roomId, audio: localAudio, video: next });
   };
 
   const handleScreenShare = async () => {
     if (screenSharing) {
       stopScreenShare();
-      if (localStream) replaceTrack(localStream);
-    } else {
-      const screen = await startScreenShare();
-      if (screen) replaceTrack(screen);
+      await replaceVideoTrack(getCameraTrack());
+      socket?.emit('screen:toggle', { roomId, sharing: false });
+      return;
     }
-    useMeetingStore.getState().toggleFocusMode();
+    const stream = await startScreenShare(async () => {
+      await replaceVideoTrack(getCameraTrack());
+      socket?.emit('screen:toggle', { roomId, sharing: false });
+    });
+    if (stream) {
+      await replaceVideoTrack(stream.getVideoTracks()[0]);
+      socket?.emit('screen:toggle', { roomId, sharing: true });
+    }
   };
 
   const handleFocusMode = () => {
@@ -136,22 +216,50 @@ export default function MeetingPage() {
     socket?.emit('focus:toggle', { roomId, enabled: !focusMode });
   };
 
-  const handleLeave = async () => {
-    stopMedia();
-    try {
-      if (meetingInfo?.host?._id === userId) {
-        await endMeetingAPI(roomId);
-      }
-    } catch {}
-    reset();
-    navigate('/dashboard');
-    toast.success('Left meeting');
+  const handleToggleChat = () => {
+    const next = !showChat;
+    chatOpenRef.current = next;
+    setShowChat(next);
+    if (next) {
+      setUnread(0);
+      setNotesVisible(false);
+    }
   };
 
-  const copyLink = () => {
-    navigator.clipboard.writeText(`${window.location.origin}/join/${roomId}`);
-    toast.success('Meeting link copied!');
+  const handleToggleNotes = () => {
+    setNotesVisible((p) => !p);
+    chatOpenRef.current = false;
+    setShowChat(false);
   };
+
+  const handleLeave = () => {
+    if (leavingRef.current) return;
+    leavingRef.current = true;
+    socket?.emit('room:leave');
+    stopMedia();
+    reset();
+    toast.success('You left the meeting');
+    navigate(user ? '/dashboard' : '/', { replace: true });
+  };
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/join/${roomId}`);
+      toast.success('Meeting link copied');
+    } catch {
+      toast.error('Could not copy the link');
+    }
+  };
+
+  const anyoneSpeaking = localSpeaking || speakingPeers.size > 0;
+
+  if (authLoading) {
+    return <div className="h-screen bg-ink-950" />;
+  }
+
+  if (!user && !guestName) {
+    return <Navigate to={`/join/${roomId}`} replace />;
+  }
 
   const totalTiles = peerList.length + 1;
   const gridCols   = totalTiles === 1 ? 'grid-cols-1'
@@ -202,13 +310,14 @@ export default function MeetingPage() {
           <div className={`grid ${gridCols} gap-3 h-full auto-rows-fr`}>
 
             <VideoTile
-              stream={localStream}
+              stream={screenSharing ? screenStream : localStream}
               userName={userName}
               muted
               isLocal
+              presenting={screenSharing}
               audioEnabled={localAudio}
-              videoEnabled={localVideo}
-              speaking={false}
+              videoEnabled={screenSharing || localVideo}
+              speaking={localSpeaking}
               size={totalTiles === 1 ? 'large' : 'normal'}
             />
 
@@ -216,13 +325,16 @@ export default function MeetingPage() {
               {peerList.map((peer) => (
                 <div
                   key={peer.socketId}
-                  className={`${focusMode ? 'filter blur-sm opacity-40 hover:blur-none hover:opacity-100 transition-all duration-300' : ''}`}
+                  className={focusMode && anyoneSpeaking && !speakingPeers.has(peer.socketId)
+                    ? 'filter blur-sm opacity-40 hover:blur-none hover:opacity-100 transition-all duration-300'
+                    : 'transition-all duration-300'}
                 >
                   <VideoTile
                     stream={peer.stream}
                     userName={peer.userName}
                     audioEnabled={peer.audio !== false}
-                    videoEnabled={peer.video !== false}
+                    videoEnabled={peer.video !== false || !!peer.screen}
+                    presenting={!!peer.screen}
                     speaking={speakingPeers.has(peer.socketId)}
                     size={totalTiles === 2 ? 'large' : 'normal'}
                   />
@@ -235,7 +347,7 @@ export default function MeetingPage() {
         <AnimatePresence mode="wait">
           {showChat && (
             <div className="flex-shrink-0 pr-4 pb-2">
-              <ChatPanel socket={socket} roomId={roomId} userName={userName} onClose={() => setShowChat(false)} />
+              <ChatPanel socket={socket} roomId={roomId} onClose={handleToggleChat} />
             </div>
           )}
           {notesVisible && (
@@ -244,7 +356,6 @@ export default function MeetingPage() {
                 notes={aiNotes} generating={generating}
                 onGenerate={generateNotes}
                 onClose={() => setNotesVisible(false)}
-                onUpdate={setAiNotes}
               />
             </div>
           )}
@@ -264,13 +375,13 @@ export default function MeetingPage() {
             onToggleVideo={handleToggleVideo}
             onToggleScreen={handleScreenShare}
             onToggleFocus={handleFocusMode}
-            onOpenChat={() => { setShowChat((p) => !p); setNotesVisible(false); }}
+            onOpenChat={handleToggleChat}
             onOpenReactions={() => setShowReactions((p) => !p)}
-            onOpenNotes={() => { setNotesVisible((p) => !p); setShowChat(false); }}
+            onOpenNotes={handleToggleNotes}
             onLeave={handleLeave}
             chatOpen={showChat}
             notesOpen={notesVisible}
-            participantCount={totalTiles}
+            unreadCount={unread}
           />
 
           <AnimatePresence>

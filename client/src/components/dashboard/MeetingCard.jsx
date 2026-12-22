@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Clock, Users, Video, ArrowUpRight } from 'lucide-react';
+import { Clock, Users, Video, ArrowUpRight, Link2 } from 'lucide-react';
 
 const STATUS_STYLES = {
   active:  'text-moss-500 bg-moss-500/10',
@@ -14,7 +14,7 @@ const DOT_STYLES = {
   waiting: 'bg-ember-500 animate-pulse-soft',
 };
 
-export default function MeetingCard({ meeting, onJoin }) {
+export default function MeetingCard({ meeting, onJoin, onCopy }) {
   const isActive = meeting.status === 'active' || meeting.status === 'waiting';
   const date = new Date(meeting.createdAt);
 
@@ -57,13 +57,25 @@ export default function MeetingCard({ meeting, onJoin }) {
       </div>
 
       {isActive ? (
-        <motion.button
-          whileTap={{ scale: 0.97 }}
-          onClick={() => onJoin(meeting.roomId)}
-          className="btn-primary py-2 px-5 text-sm"
-        >
-          Join <ArrowUpRight size={14} />
-        </motion.button>
+        <div className="flex items-center gap-2">
+          {onCopy && (
+            <button
+              onClick={() => onCopy(meeting.roomId)}
+              title="Copy invite link"
+              aria-label="Copy invite link"
+              className="w-10 h-10 rounded-full border border-ink-900/15 text-ink-600 hover:text-ink-900 hover:border-ink-900/40 flex items-center justify-center transition-colors"
+            >
+              <Link2 size={15} />
+            </button>
+          )}
+          <motion.button
+            whileTap={{ scale: 0.97 }}
+            onClick={() => onJoin(meeting.roomId)}
+            className="btn-primary py-2 px-5 text-sm"
+          >
+            Join <ArrowUpRight size={14} />
+          </motion.button>
+        </div>
       ) : (
         <span className="w-[84px]" />
       )}

@@ -3,17 +3,10 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowUp, X } from 'lucide-react';
 import { useMeetingStore } from '../../store/meetingStore.js';
 
-export default function ChatPanel({ socket, roomId, userName, onClose }) {
-  const { messages, addMessage } = useMeetingStore();
+export default function ChatPanel({ socket, roomId, onClose }) {
+  const messages = useMeetingStore((s) => s.messages);
   const [input, setInput] = useState('');
   const bottomRef = useRef(null);
-
-  useEffect(() => {
-    if (!socket) return;
-    const handler = (msg) => addMessage(msg);
-    socket.on('chat:message', handler);
-    return () => socket.off('chat:message', handler);
-  }, [socket, addMessage]);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -60,7 +53,7 @@ export default function ChatPanel({ socket, roomId, userName, onClose }) {
             </div>
           )}
           {messages.map((msg) => {
-            const isOwn = msg.sender === userName;
+            const isOwn = msg.senderId === socket?.id;
             return (
               <motion.div
                 key={msg.id}
