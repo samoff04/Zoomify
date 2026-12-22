@@ -1,19 +1,12 @@
 # Zoomify
 
-Zoomify is a full-stack real-time video conferencing application built with the MERN stack and WebRTC. It features secure JWT authentication, peer-to-peer video calling, live chat, AI meeting notes, emoji reactions, and focus mode with a modern glassmorphism UI.
+A real-time video conferencing application built with the MERN stack and WebRTC, featuring video calls, live chat, AI meeting notes, and interactive meeting controls.
 
-## Features
+## Tech Stack
 
-* WebRTC-based peer-to-peer video and audio
-* Socket.io signaling server
-* Create and join meetings with unique room IDs
-* Real-time chat and media status synchronization
-* Screen sharing support
-* AI Meeting Notes
-* Physics-based emoji reactions
-* Cinematic Focus Mode
-* Meeting history and statistics dashboard
-* Responsive UI with animations
+**Frontend:** React, Vite, Tailwind CSS, Framer Motion, Zustand, Socket.io Client
+
+**Backend:** Node.js, Express.js, MongoDB, Mongoose, Socket.io, JWT
 
 ## Overview
 
@@ -23,88 +16,38 @@ Zoomify is a full-stack real-time video conferencing application built with the 
 ![alt text](docs/image-3.png)
 ![alt text](docs/image-4.png)
 
-## Tech Stack
+## Features
 
-### Frontend
-
-React • Vite • Tailwind CSS • Framer Motion • Zustand • Socket.io Client • Axios
-
-### Backend
-
-Node.js • Express.js • MongoDB • Mongoose • Socket.io • JWT • bcryptjs • Helmet • express-rate-limit • express-validator
-
-## Project Structure
-
-```text
-zoomify/
-├── client/
-│   ├── public/
-│   ├── src/
-│   │   ├── api/
-│   │   ├── components/
-│   │   │   ├── dashboard/
-│   │   │   ├── meeting/
-│   │   │   ├── layout/
-│   │   │   └── ui/
-│   │   ├── context/
-│   │   ├── hooks/
-│   │   ├── pages/
-│   │   ├── store/
-│   │   ├── styles/
-│   │   ├── App.jsx
-│   │   └── main.jsx
-│   ├── .env.example
-│   ├── package.json
-│   └── vite.config.js
-│
-├── server/
-│   ├── src/
-│   │   ├── config/
-│   │   ├── controllers/
-│   │   ├── middleware/
-│   │   ├── models/
-│   │   ├── routes/
-│   │   ├── socket/
-│   │   └── index.js
-│   ├── .env.example
-│   └── package.json
-│
-├── images/
-│
-├── .gitignore
-└── README.md
-```
+- Real-time audio and video calls using WebRTC.
+- Meeting creation and joining through unique room IDs.
+- Socket.io-based signaling and real-time communication.
+- Live chat and screen sharing.
+- AI-generated meeting summaries and action items.
+- Interactive emoji reactions with physics-based animations.
+- Focus Mode with active speaker highlighting.
+- Meeting history and activity dashboard.
+- JWT authentication and protected routes.
+- Responsive interface with smooth animations.
 
 ## Getting Started
 
-### Clone Repository
+**Requirements:** Node.js 20+ and MongoDB.
+
+Clone the repository:
 
 ```bash
 git clone https://github.com/samoff04/Zoomify.git
 cd Zoomify
 ```
 
-### Backend Setup
+### Backend
 
 ```bash
 cd server
 npm install
-npm run dev
 ```
 
-### Frontend Setup
-
-```bash
-cd client
-npm install
-npm run dev
-```
-
-Frontend runs on `http://localhost:5173` and backend on `http://localhost:5000`.
-
-### Environment Variables
-
-Create a `.env` file inside `server/` using `.env.example` as a reference.
+Create `server/.env`:
 
 ```env
 PORT=5000
@@ -114,60 +57,33 @@ JWT_EXPIRES_IN=7d
 CLIENT_URL=http://localhost:5173
 ```
 
-Create a `.env` file inside `client/` using `.env.example` as a reference.
+Start the server:
+
+```bash
+npm run dev
+```
+
+### Frontend
+
+Open another terminal:
+
+```bash
+cd client
+npm install
+```
+
+Create `client/.env`:
 
 ```env
 VITE_API_URL=http://localhost:5000/api
 VITE_SOCKET_URL=http://localhost:5000
 ```
 
-## Key Features
+Start the frontend:
 
-### AI Meeting Notes
-
-Generate structured meeting summaries with key points and action items synchronized across participants.
-
-### Reaction Burst
-
-Real-time animated emoji reactions visible to all users.
-
-### Focus Mode
-
-Highlights the active speaker while dimming other participants.
-
-## API Endpoints
-
-### Authentication
-
-* POST `/api/auth/register`
-* POST `/api/auth/login`
-* POST `/api/auth/logout`
-* GET `/api/auth/me`
-
-### Meetings
-
-* POST `/api/meetings`
-* GET `/api/meetings`
-* GET `/api/meetings/:roomId`
-* PUT `/api/meetings/:roomId/end`
-
-## Security
-
-* JWT authentication
-* Password hashing with bcrypt
-* Protected routes
-* Helmet security headers
-* Global and auth-specific rate limiting
-* Environment variable based configuration
-* Restricted CORS policy
-
-## Future Enhancements
-
-* TURN server support
-* Meeting recording
-* Waiting rooms and host controls
-* Whiteboard collaboration
-* React Native mobile app
+```bash
+npm run dev
+```
 
 ## Author
 
