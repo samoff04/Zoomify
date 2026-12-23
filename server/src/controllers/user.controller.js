@@ -1,3 +1,4 @@
+import jwt from 'jsonwebtoken';
 import User from '../models/user.model.js';
 import Meeting from '../models/meeting.model.js';
 
@@ -65,12 +66,17 @@ export const changePassword = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'New password must be at least 6 characters' });
     }
     const user = await User.findById(req.user._id).select('+password');
-    if (!(await user.comparePassword(currentPassword || ''))) {
+    if (user.passwordSet !== false && !(await user.comparePassword(currentPassword || ''))) {
       return res.status(400).json({ success: false, message: 'Current password is incorrect' });
     }
     user.password = newPassword;
+    user.passwordSet = true;
+    user.tokenVersion = (user.tokenVersion || 0) + 1;
     await user.save();
-    res.json({ success: true, message: 'Password updated' });
+    const token = jwt.sign({ id: user._id, v: user.tokenVersion }, process.env.JWT_SECRET, {
+      expiresIn: req.body.remember === true ? process.env.JWT_EXPIRES_IN || '30d' : '12h',
+    });
+    res.json({ success: true, message: 'Password updated', token, user: user.toPublicJSON() });
   } catch (err) {
     next(err);
   }
@@ -79,8 +85,14 @@ export const changePassword = async (req, res, next) => {
 export const deleteAccount = async (req, res, next) => {
   try {
     const user = await User.findById(req.user._id).select('+password');
-    if (!(await user.comparePassword(req.body.password || ''))) {
-      return res.status(400).json({ success: false, message: 'Password is incorrect' });
+    const confirmed = user.passwordSet === false
+      ? req.body.confirm === 'DELETE'
+      : await user.comparePassword(req.body.password || '');
+    if (!confirmed) {
+      return res.status(400).json({
+        success: false,
+        message: user.passwordSet === false ? 'Type DELETE to confirm' : 'Password is incorrect',
+      });
     }
     await Meeting.deleteMany({ host: user._id });
     await Meeting.updateMany(

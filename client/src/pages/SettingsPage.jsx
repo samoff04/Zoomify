@@ -7,6 +7,8 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '../context/AuthContext.jsx';
+import { logoutOthersAPI } from '../api/auth.api.js';
+import { isRemembered } from '../utils/tokenStore.js';
 import { useTheme } from '../context/ThemeContext.jsx';
 import {
   updateProfileAPI, updatePreferencesAPI, changePasswordAPI, deleteAccountAPI,
@@ -294,7 +296,9 @@ function PreferencesTab() {
 
 function SecurityTab() {
   const navigate = useNavigate();
-  const { clearSession } = useAuth();
+  const { user, setUser, clearSession, replaceToken } = useAuth();
+  const hasPassword = user?.passwordSet !== false;
+  const [signingOut, setSigningOut] = useState(false);
   const [pw, setPw] = useState({ currentPassword: '', newPassword: '', confirm: '' });
   const [show, setShow] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -308,9 +312,11 @@ function SecurityTab() {
     if (pw.newPassword !== pw.confirm) return toast.error('Passwords do not match');
     setSaving(true);
     try {
-      await changePasswordAPI({ currentPassword: pw.currentPassword, newPassword: pw.newPassword });
+      const { data } = await changePasswordAPI({ currentPassword: pw.currentPassword, newPassword: pw.newPassword });
+      if (data?.token) replaceToken(data.token);
+      if (data?.user) setUser(data.user);
       setPw({ currentPassword: '', newPassword: '', confirm: '' });
-      toast.success('Password updated');
+      toast.success(hasPassword ? 'Password updated' : 'Password set');
     } catch (err) {
       toast.error(errorMessage(err, 'Could not update your password'));
     } finally {
@@ -321,7 +327,7 @@ function SecurityTab() {
   const deleteAccount = async () => {
     setDeleting(true);
     try {
-      await deleteAccountAPI(deletePassword);
+      await deleteAccountAPI(hasPassword ? { password: deletePassword } : { confirm: deletePassword });
       clearSession();
       toast.success('Your account was deleted');
       navigate('/', { replace: true });
@@ -331,22 +337,37 @@ function SecurityTab() {
     }
   };
 
+  const signOutOthers = async () => {
+    setSigningOut(true);
+    try {
+      const { data } = await logoutOthersAPI({ remember: isRemembered() });
+      if (data?.token) replaceToken(data.token);
+      toast.success('Signed out of all other devices');
+    } catch (err) {
+      toast.error(errorMessage(err, 'Could not sign out other devices'));
+    } finally {
+      setSigningOut(false);
+    }
+  };
+
   const type = show ? 'text' : 'password';
 
   return (
     <div className="space-y-5">
       <form onSubmit={changePassword} className="card">
         <div className="flex items-center justify-between mb-5">
-          <p className="eyebrow">Change password</p>
+          <p className="eyebrow">{hasPassword ? 'Change password' : 'Set a password'}</p>
           <button type="button" onClick={() => setShow((p) => !p)} className="text-ink-500 hover:text-ink-900 text-xs flex items-center gap-1.5">
             {show ? <EyeOff size={13} /> : <Eye size={13} />} {show ? 'Hide' : 'Show'}
           </button>
         </div>
         <div className="space-y-4">
-          <Field label="Current password">
-            <input type={type} className="input-field" autoComplete="current-password" value={pw.currentPassword}
-              onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })} />
-          </Field>
+          {hasPassword && (
+            <Field label="Current password">
+              <input type={type} className="input-field" autoComplete="current-password" value={pw.currentPassword}
+                onChange={(e) => setPw({ ...pw, currentPassword: e.target.value })} />
+            </Field>
+          )}
           <Field label="New password" hint="At least 6 characters">
             <input type={type} className="input-field" autoComplete="new-password" value={pw.newPassword}
               onChange={(e) => setPw({ ...pw, newPassword: e.target.value })} />
@@ -357,15 +378,26 @@ function SecurityTab() {
           </Field>
         </div>
         <div className="flex justify-end mt-6">
-          <button type="submit" disabled={saving || !pw.currentPassword || !pw.newPassword} className="btn-primary px-7">
-            {saving ? 'Updating…' : 'Update password'}
+          <button type="submit" disabled={saving || (hasPassword && !pw.currentPassword) || !pw.newPassword} className="btn-primary px-7">
+            {saving ? 'Saving…' : hasPassword ? 'Update password' : 'Set password'}
           </button>
         </div>
       </form>
 
+      <div className="card">
+        <p className="eyebrow mb-3">Sessions</p>
+        <h3 className="font-display text-2xl font-semibold text-ink-900 mb-2">Sign out other devices</h3>
+        <p className="text-ink-500 text-sm mb-5 max-w-md">
+          Ends every other active session for your account. This device stays signed in.
+        </p>
+        <button onClick={signOutOthers} disabled={signingOut} className="btn-ghost">
+          {signingOut ? 'Signing out…' : 'Sign out other devices'}
+        </button>
+      </div>
+
       <div className="card border-ember-500/30">
         <p className="eyebrow mb-3 !text-ember-500">Danger zone</p>
-        <h3 className="font-display text-3xl text-ink-900 mb-2">Delete account</h3>
+        <h3 className="font-display text-2xl font-semibold text-ink-900 mb-2">Delete account</h3>
         <p className="text-ink-500 text-sm mb-5 max-w-md">
           This permanently removes your profile and the meetings you host. It cannot be undone.
         </p>
@@ -375,8 +407,8 @@ function SecurityTab() {
           </button>
         ) : (
           <div className="space-y-4 max-w-sm">
-            <Field label="Enter your password to confirm">
-              <input type="password" className="input-field" autoComplete="current-password" value={deletePassword}
+            <Field label={hasPassword ? 'Enter your password to confirm' : 'Type DELETE to confirm'}>
+              <input type={hasPassword ? 'password' : 'text'} className="input-field" autoComplete={hasPassword ? 'current-password' : 'off'} value={deletePassword}
                 onChange={(e) => setDeletePassword(e.target.value)} />
             </Field>
             <div className="flex gap-2.5">

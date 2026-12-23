@@ -4,9 +4,9 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-        display: ['Instrument Serif', 'Georgia', 'serif'],
-        mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        sans: ['Geist Variable', 'Geist', 'system-ui', 'sans-serif'],
+        display: ['Geist Variable', 'Geist', 'system-ui', 'sans-serif'],
+        mono: ['Geist Mono Variable', 'Geist Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
       },
       colors: {
         paper: {
@@ -27,10 +27,14 @@ export default {
           300: 'rgb(var(--ink-300) / <alpha-value>)',
         },
         ember: {
-          300: '#FF9A74',
-          400: '#FF7A4D',
-          500: '#F2521F',
-          600: '#D6411A',
+          300: '#FFA283',
+          400: '#FF7F57',
+          500: '#FF5A2D',
+          600: '#E3441B',
+        },
+        iris: {
+          400: '#9B8CFF',
+          500: '#7C6BF2',
         },
         moss: {
           400: '#4FA37C',
@@ -38,14 +42,20 @@ export default {
         },
       },
       boxShadow: {
-        soft: '0 1px 0 rgba(22,22,20,0.04), 0 12px 32px -16px rgba(22,22,20,0.18)',
-        lift: '0 2px 0 rgba(22,22,20,0.04), 0 28px 64px -24px rgba(22,22,20,0.35)',
+        soft: '0 1px 2px rgba(15,17,21,0.04), 0 8px 24px -12px rgba(15,17,21,0.12)',
+        lift: '0 2px 4px rgba(15,17,21,0.04), 0 24px 56px -20px rgba(15,17,21,0.28)',
         dark: '0 30px 80px -30px rgba(0,0,0,0.8)',
+        glow: '0 0 0 1px rgba(255,90,45,0.35), 0 12px 40px -8px rgba(255,90,45,0.45)',
       },
       animation: {
         'fade-in': 'fadeIn 0.3s ease-out',
         'pulse-soft': 'pulseSoft 2.4s ease-in-out infinite',
         'drift': 'drift 14s ease-in-out infinite',
+        'float': 'float 7s ease-in-out infinite',
+        'float-slow': 'float 11s ease-in-out infinite',
+        'float-reverse': 'floatReverse 9s ease-in-out infinite',
+        'aurora': 'aurora 22s ease-in-out infinite',
+        'sheen': 'sheen 4s ease-in-out infinite',
         'caret': 'caret 1s steps(1) infinite',
       },
       keyframes: {
@@ -57,6 +67,23 @@ export default {
         drift: {
           '0%,100%': { transform: 'translate3d(0,0,0)' },
           '50%': { transform: 'translate3d(0,-10px,0)' },
+        },
+        float: {
+          '0%,100%': { transform: 'translate3d(0,0,0) rotate(0deg)' },
+          '50%': { transform: 'translate3d(0,-14px,0) rotate(0.6deg)' },
+        },
+        floatReverse: {
+          '0%,100%': { transform: 'translate3d(0,0,0) rotate(0deg)' },
+          '50%': { transform: 'translate3d(0,12px,0) rotate(-0.6deg)' },
+        },
+        aurora: {
+          '0%,100%': { transform: 'translate3d(0,0,0) scale(1)' },
+          '33%': { transform: 'translate3d(4%,-3%,0) scale(1.08)' },
+          '66%': { transform: 'translate3d(-3%,4%,0) scale(0.96)' },
+        },
+        sheen: {
+          '0%': { transform: 'translateX(-120%)' },
+          '60%,100%': { transform: 'translateX(220%)' },
         },
         caret: {
           '0%,100%': { opacity: '1' },

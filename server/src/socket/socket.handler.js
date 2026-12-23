@@ -257,9 +257,13 @@ export const initSocket = (io) => {
       if (decoded?.id) {
         socket.userId = String(decoded.id);
         try {
-          const user = await User.findById(decoded.id).select('name avatar');
-          if (user?.name) socket.userName = user.name;
-          socket.avatar = user?.avatar || '';
+          const user = await User.findById(decoded.id).select('name avatar tokenVersion');
+          if (!user || (decoded.v ?? 0) !== (user.tokenVersion ?? 0)) {
+            socket.userId = null;
+          } else {
+            socket.userName = user.name || guestName;
+            socket.avatar = user.avatar || '';
+          }
         } catch {
           socket.userName = guestName;
         }

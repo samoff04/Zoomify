@@ -25,6 +25,13 @@ export const protect = async (req, res, next) => {
       });
     }
 
+    if ((decoded.v ?? 0) !== (user.tokenVersion ?? 0)) {
+      return res.status(401).json({
+        success: false,
+        message: 'Session expired, please sign in again',
+      });
+    }
+
     req.user = user;
     next();
   } catch (err) {

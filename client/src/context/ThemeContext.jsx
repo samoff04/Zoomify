@@ -31,7 +31,7 @@ export const ThemeProvider = ({ children }) => {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', resolved);
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', resolved === 'dark' ? '#121110' : '#F6F3EC');
+    if (meta) meta.setAttribute('content', resolved === 'dark' ? '#0A0B0E' : '#F4F5F8');
   }, [resolved]);
 
   const setPreference = useCallback((next) => {

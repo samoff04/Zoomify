@@ -19,8 +19,35 @@ const userSchema = new mongoose.Schema(
     },
     password: {
       type: String,
-      required: [true, 'Password is required'],
+      required: [
+        function requirePassword() {
+          return !this.googleId;
+        },
+        'Password is required',
+      ],
       minlength: 6,
+      select: false,
+    },
+    googleId: {
+      type: String,
+      unique: true,
+      sparse: true,
+      select: false,
+    },
+    passwordSet: {
+      type: Boolean,
+      default: true,
+    },
+    tokenVersion: {
+      type: Number,
+      default: 0,
+    },
+    passwordResetToken: {
+      type: String,
+      select: false,
+    },
+    passwordResetExpires: {
+      type: Date,
       select: false,
     },
     avatar: {
@@ -67,6 +94,7 @@ userSchema.pre('save', async function (next) {
 });
 
 userSchema.methods.comparePassword = async function (candidatePassword) {
+  if (!this.password || typeof candidatePassword !== 'string') return false;
   return bcrypt.compare(candidatePassword, this.password);
 };
 
@@ -83,6 +111,7 @@ userSchema.methods.toPublicJSON = function () {
       joinCameraOff: !!this.preferences?.joinCameraOff,
       captions: !!this.preferences?.captions,
     },
+    passwordSet: this.passwordSet !== false,
     isOnline: this.isOnline,
     totalMeetings: this.totalMeetings,
     totalMinutes: this.totalMinutes,

@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { getToken, clearToken } from '../utils/tokenStore.js';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
@@ -6,10 +7,10 @@ const api = axios.create({
   headers: { 'Content-Type': 'application/json' },
 });
 
-const PUBLIC_AUTH_CALLS = ['/auth/login', '/auth/register', '/auth/me'];
+const PUBLIC_AUTH_CALLS = ['/auth/login', '/auth/register', '/auth/me', '/auth/google', '/auth/forgot-password', '/auth/reset-password'];
 
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('zoomify_token');
+  const token = getToken();
   if (token) config.headers.Authorization = `Bearer ${token}`;
   return config;
 });
@@ -20,9 +21,11 @@ api.interceptors.response.use(
     const url = err.config?.url || '';
     const isAuthCall = PUBLIC_AUTH_CALLS.some((path) => url.includes(path));
     if (err.response?.status === 401 && !isAuthCall) {
-      localStorage.removeItem('zoomify_token');
-      localStorage.removeItem('zoomify_user');
-      if (window.location.pathname !== '/login') window.location.href = '/login';
+      clearToken();
+      const path = window.location.pathname;
+      const publicPath = ['/', '/login', '/register', '/forgot-password'].includes(path)
+        || path.startsWith('/join/') || path.startsWith('/reset-password/');
+      if (!publicPath) window.location.href = '/login';
     }
     return Promise.reject(err);
   }

@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
 import { io } from 'socket.io-client';
 import { useAuth } from './AuthContext.jsx';
+import { getToken } from '../utils/tokenStore.js';
 
 const SocketContext = createContext(null);
 
@@ -14,7 +15,7 @@ export const SocketProvider = ({ children }) => {
     () =>
       io(import.meta.env.VITE_SOCKET_URL || 'http://localhost:5000', {
         autoConnect: false,
-        auth: { token: localStorage.getItem('zoomify_token'), name: userName },
+        auth: { token: getToken(), name: userName },
         transports: ['websocket', 'polling'],
         reconnectionAttempts: 10,
         reconnectionDelay: 1000,
