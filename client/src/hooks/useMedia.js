@@ -1,10 +1,19 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import toast from 'react-hot-toast';
 
-const ATTEMPTS = [
+const buildAttempts = ({ audioDeviceId, videoDeviceId } = {}) => [
   {
-    video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: 'user' },
-    audio: { echoCancellation: true, noiseSuppression: true },
+    video: {
+      width: { ideal: 1280 },
+      height: { ideal: 720 },
+      facingMode: 'user',
+      ...(videoDeviceId ? { deviceId: { ideal: videoDeviceId } } : {}),
+    },
+    audio: {
+      echoCancellation: true,
+      noiseSuppression: true,
+      ...(audioDeviceId ? { deviceId: { ideal: audioDeviceId } } : {}),
+    },
   },
   { video: true, audio: true },
   { video: false, audio: true },
@@ -56,7 +65,7 @@ export const useMedia = () => {
     };
   }, []);
 
-  const startMedia = useCallback(() => {
+  const startMedia = useCallback((options = {}) => {
     if (localStreamRef.current) return Promise.resolve(localStreamRef.current);
     if (pendingRef.current) return pendingRef.current;
 
@@ -65,7 +74,7 @@ export const useMedia = () => {
       let stream = null;
 
       if (navigator.mediaDevices?.getUserMedia) {
-        for (const constraints of ATTEMPTS) {
+        for (const constraints of buildAttempts(options)) {
           try {
             stream = await navigator.mediaDevices.getUserMedia(constraints);
             break;
@@ -83,11 +92,15 @@ export const useMedia = () => {
       const result = stream || new MediaStream();
       const hasAudio = result.getAudioTracks().length > 0;
       const hasVideo = result.getVideoTracks().length > 0;
+      const wantAudio = hasAudio && options.audio !== false;
+      const wantVideo = hasVideo && options.video !== false;
+      result.getAudioTracks().forEach((t) => { t.enabled = wantAudio; });
+      result.getVideoTracks().forEach((t) => { t.enabled = wantVideo; });
 
       localStreamRef.current = result;
       setLocalStream(result);
-      setAudioEnabled(hasAudio);
-      setVideoEnabled(hasVideo);
+      setAudioEnabled(wantAudio);
+      setVideoEnabled(wantVideo);
 
       if (!hasAudio || !hasVideo) {
         const message = describeError(lastError);
@@ -131,6 +144,30 @@ export const useMedia = () => {
     tracks.forEach((t) => { t.enabled = next; });
     setVideoEnabled(next);
     return next;
+  }, []);
+
+  const switchDevice = useCallback(async (kind, deviceId) => {
+    const current = localStreamRef.current;
+    if (!current) return null;
+    try {
+      const fresh = await navigator.mediaDevices.getUserMedia({
+        [kind]: { deviceId: { exact: deviceId } },
+      });
+      const track = kind === 'audio' ? fresh.getAudioTracks()[0] : fresh.getVideoTracks()[0];
+      const wasEnabled = (kind === 'audio' ? current.getAudioTracks() : current.getVideoTracks())[0]?.enabled ?? true;
+      track.enabled = wasEnabled;
+      const others = kind === 'audio' ? current.getVideoTracks() : current.getAudioTracks();
+      (kind === 'audio' ? current.getAudioTracks() : current.getVideoTracks()).forEach((t) => t.stop());
+      const next = new MediaStream([...others, track]);
+      localStreamRef.current = next;
+      setLocalStream(next);
+      if (kind === 'audio') setAudioEnabled(wasEnabled);
+      else setVideoEnabled(wasEnabled);
+      return track;
+    } catch {
+      toast.error(`Could not switch ${kind === 'audio' ? 'microphone' : 'camera'}`);
+      return null;
+    }
   }, []);
 
   const getCameraTrack = useCallback(
@@ -189,7 +226,7 @@ export const useMedia = () => {
   return {
     localStream, screenStream,
     audioEnabled, videoEnabled, screenSharing, mediaError,
-    startMedia, toggleAudio, toggleVideo, getCameraTrack,
+    startMedia, toggleAudio, toggleVideo, getCameraTrack, switchDevice,
     startScreenShare, stopScreenShare, stopMedia,
   };
 };

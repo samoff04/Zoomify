@@ -27,6 +27,23 @@ const userSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    jobTitle: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: 60,
+    },
+    bio: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: 200,
+    },
+    preferences: {
+      joinMuted: { type: Boolean, default: false },
+      joinCameraOff: { type: Boolean, default: false },
+      captions: { type: Boolean, default: false },
+    },
     isOnline: {
       type: Boolean,
       default: false,
@@ -59,6 +76,13 @@ userSchema.methods.toPublicJSON = function () {
     name: this.name,
     email: this.email,
     avatar: this.avatar,
+    jobTitle: this.jobTitle,
+    bio: this.bio,
+    preferences: {
+      joinMuted: !!this.preferences?.joinMuted,
+      joinCameraOff: !!this.preferences?.joinCameraOff,
+      captions: !!this.preferences?.captions,
+    },
     isOnline: this.isOnline,
     totalMeetings: this.totalMeetings,
     totalMinutes: this.totalMinutes,

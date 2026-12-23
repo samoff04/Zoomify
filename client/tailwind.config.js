@@ -1,4 +1,5 @@
 export default {
+  darkMode: ['selector', '[data-theme="dark"]'],
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
@@ -9,21 +10,21 @@ export default {
       },
       colors: {
         paper: {
-          50: '#FCFBF8',
-          100: '#F6F3EC',
-          200: '#EDE9DF',
-          300: '#DFD9CB',
-          400: '#BDB6A4',
+          50: 'rgb(var(--paper-50) / <alpha-value>)',
+          100: 'rgb(var(--paper-100) / <alpha-value>)',
+          200: 'rgb(var(--paper-200) / <alpha-value>)',
+          300: 'rgb(var(--paper-300) / <alpha-value>)',
+          400: 'rgb(var(--paper-400) / <alpha-value>)',
         },
         ink: {
-          950: '#0D0D0B',
-          900: '#161614',
-          800: '#20201D',
-          700: '#2C2C28',
-          600: '#3D3D37',
-          500: '#5A5A52',
-          400: '#7C7C73',
-          300: '#A3A39A',
+          950: 'rgb(var(--ink-950) / <alpha-value>)',
+          900: 'rgb(var(--ink-900) / <alpha-value>)',
+          800: 'rgb(var(--ink-800) / <alpha-value>)',
+          700: 'rgb(var(--ink-700) / <alpha-value>)',
+          600: 'rgb(var(--ink-600) / <alpha-value>)',
+          500: 'rgb(var(--ink-500) / <alpha-value>)',
+          400: 'rgb(var(--ink-400) / <alpha-value>)',
+          300: 'rgb(var(--ink-300) / <alpha-value>)',
         },
         ember: {
           300: '#FF9A74',

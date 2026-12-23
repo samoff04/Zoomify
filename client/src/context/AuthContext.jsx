@@ -48,8 +48,13 @@ export const AuthProvider = ({ children }) => {
     toast.success('Logged out successfully');
   }, []);
 
+  const clearSession = useCallback(() => {
+    localStorage.removeItem('zoomify_token');
+    setUser(null);
+  }, []);
+
   return (
-    <AuthContext.Provider value={{ user, setUser, loading, login, register, logout, isAuthenticated: !!user }}>
+    <AuthContext.Provider value={{ user, setUser, loading, login, register, logout, clearSession, isAuthenticated: !!user }}>
       {children}
     </AuthContext.Provider>
   );

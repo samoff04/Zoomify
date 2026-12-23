@@ -4,7 +4,14 @@ import User from '../models/user.model.js';
 
 export const createMeeting = async (req, res, next) => {
   try {
-    const { title, password, maxParticipants } = req.body;
+    const { title, password, maxParticipants, scheduledFor, description } = req.body;
+    let scheduled;
+    if (scheduledFor) {
+      scheduled = new Date(scheduledFor);
+      if (Number.isNaN(scheduled.getTime())) {
+        return res.status(400).json({ success: false, message: 'Invalid date' });
+      }
+    }
     const roomId = uuidv4().substring(0, 8) + '-' + uuidv4().substring(0, 4);
 
     const meeting = await Meeting.create({
@@ -12,6 +19,8 @@ export const createMeeting = async (req, res, next) => {
       title: title || 'Instant Meeting',
       host: req.user._id,
       password: password || '',
+      description: typeof description === 'string' ? description.slice(0, 300) : '',
+      scheduledFor: scheduled,
       maxParticipants: maxParticipants || 10,
       status: 'waiting',
     });
@@ -41,6 +50,8 @@ export const getMeeting = async (req, res, next) => {
         status: meeting.status,
         startedAt: meeting.startedAt,
         duration: meeting.duration,
+        scheduledFor: meeting.scheduledFor,
+        description: meeting.description,
         host: meeting.host ? { _id: meeting.host._id, name: meeting.host.name } : null,
         participants: meeting.participants.map((p) => ({ name: p.name })),
       },
@@ -106,29 +117,104 @@ export const endMeeting = async (req, res, next) => {
 export const saveAiNotes = async (req, res, next) => {
   try {
     const notes = typeof req.body.notes === 'string' ? req.body.notes.slice(0, 10000) : '';
-    const meeting = await Meeting.findOneAndUpdate(
-      { roomId: req.params.roomId },
-      { aiNotes: notes },
-      { new: true }
-    );
-    res.json({ success: true, meeting });
+    const meeting = await Meeting.findOne({ roomId: req.params.roomId });
+    if (!meeting) return res.status(404).json({ success: false, message: 'Meeting not found' });
+    if (!isMember(meeting, req.user._id)) {
+      return res.status(403).json({ success: false, message: 'Not part of this meeting' });
+    }
+    meeting.aiNotes = notes;
+    await meeting.save();
+    res.json({ success: true });
   } catch (err) {
     next(err);
   }
 };
 
-export const saveChatMessage = async (req, res, next) => {
+function isMember(meeting, userId) {
+  return (
+    meeting.host.toString() === userId.toString() ||
+    meeting.participants.some((p) => p.user && p.user.toString() === userId.toString())
+  );
+}
+
+export const saveActionItems = async (req, res, next) => {
   try {
-    const { sender, senderId, message } = req.body;
-    const meeting = await Meeting.findOneAndUpdate(
-      { roomId: req.params.roomId },
-      {
-        $push: {
-          chatMessages: { sender, senderId, message, timestamp: new Date() },
-        },
-      },
-      { new: true }
-    );
+    const meeting = await Meeting.findOne({ roomId: req.params.roomId });
+    if (!meeting) return res.status(404).json({ success: false, message: 'Meeting not found' });
+    if (!isMember(meeting, req.user._id)) {
+      return res.status(403).json({ success: false, message: 'Not part of this meeting' });
+    }
+    const items = Array.isArray(req.body.items) ? req.body.items : [];
+    const existing = new Set(meeting.actionItems.map((i) => i.text.toLowerCase()));
+    items
+      .filter((t) => typeof t === 'string')
+      .map((t) => t.trim().slice(0, 240))
+      .filter((t) => t && !existing.has(t.toLowerCase()))
+      .slice(0, 20)
+      .forEach((text) => {
+        existing.add(text.toLowerCase());
+        meeting.actionItems.push({ text });
+      });
+    await meeting.save();
+    res.json({ success: true, actionItems: meeting.actionItems });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const toggleActionItem = async (req, res, next) => {
+  try {
+    const meeting = await Meeting.findOne({ roomId: req.params.roomId });
+    if (!meeting) return res.status(404).json({ success: false, message: 'Meeting not found' });
+    if (!isMember(meeting, req.user._id)) {
+      return res.status(403).json({ success: false, message: 'Not part of this meeting' });
+    }
+    const item = meeting.actionItems.id(req.params.itemId);
+    if (!item) return res.status(404).json({ success: false, message: 'Item not found' });
+    item.done = typeof req.body.done === 'boolean' ? req.body.done : !item.done;
+    await meeting.save();
+    res.json({ success: true, item });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const getOpenActionItems = async (req, res, next) => {
+  try {
+    const meetings = await Meeting.find({
+      $or: [{ host: req.user._id }, { 'participants.user': req.user._id }],
+      'actionItems.0': { $exists: true },
+    })
+      .select('roomId title createdAt actionItems')
+      .sort({ createdAt: -1 })
+      .limit(30);
+
+    const items = [];
+    meetings.forEach((m) => {
+      m.actionItems.forEach((i) => {
+        items.push({
+          _id: i._id,
+          text: i.text,
+          done: i.done,
+          roomId: m.roomId,
+          meetingTitle: m.title,
+          createdAt: m.createdAt,
+        });
+      });
+    });
+    res.json({ success: true, items });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const getMeetingDetails = async (req, res, next) => {
+  try {
+    const meeting = await Meeting.findOne({ roomId: req.params.roomId }).populate('host', 'name');
+    if (!meeting) return res.status(404).json({ success: false, message: 'Meeting not found' });
+    if (!isMember(meeting, req.user._id)) {
+      return res.status(403).json({ success: false, message: 'Not part of this meeting' });
+    }
     res.json({ success: true, meeting });
   } catch (err) {
     next(err);

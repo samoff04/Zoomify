@@ -2,8 +2,8 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 
 export function LogoMark({ className = 'w-8 h-8', tone = 'dark' }) {
-  const tile = tone === 'dark' ? '#161614' : '#F6F3EC';
-  const ring = tone === 'dark' ? '#F6F3EC' : '#161614';
+  const tile = tone === 'dark' ? 'rgb(var(--ink-900))' : 'rgb(var(--paper-100))';
+  const ring = tone === 'dark' ? 'rgb(var(--paper-50))' : 'rgb(var(--ink-900))';
   return (
     <svg viewBox="0 0 32 32" fill="none" className={className} aria-hidden="true">
       <rect width="32" height="32" rx="10" fill={tile} />

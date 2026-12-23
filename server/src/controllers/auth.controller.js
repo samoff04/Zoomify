@@ -26,16 +26,7 @@ export const register = asyncHandler(async (req, res) => {
     success: true,
     message: 'Account created successfully',
     token,
-    user: {
-      _id: user._id,
-      name: user.name,
-      email: user.email,
-      avatar: user.avatar,
-      isOnline: user.isOnline,
-      totalMeetings: user.totalMeetings,
-      totalMinutes: user.totalMinutes,
-      createdAt: user.createdAt,
-    },
+    user: user.toPublicJSON(),
   });
 });
 
@@ -60,16 +51,7 @@ export const login = asyncHandler(async (req, res) => {
     success: true,
     message: 'Login successful',
     token,
-    user: {
-      _id: user._id,
-      name: user.name,
-      email: user.email,
-      avatar: user.avatar,
-      isOnline: user.isOnline,
-      totalMeetings: user.totalMeetings,
-      totalMinutes: user.totalMinutes,
-      createdAt: user.createdAt,
-    },
+    user: user.toPublicJSON(),
   });
 });
 
@@ -95,15 +77,6 @@ export const getMe = asyncHandler(async (req, res) => {
 
   res.json({
     success: true,
-    user: {
-      _id: user._id,
-      name: user.name,
-      email: user.email,
-      avatar: user.avatar,
-      isOnline: user.isOnline,
-      totalMeetings: user.totalMeetings,
-      totalMinutes: user.totalMinutes,
-      createdAt: user.createdAt,
-    },
+    user: user.toPublicJSON(),
   });
 });

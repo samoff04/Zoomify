@@ -1,8 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { MicOff, VideoOff, Play, MonitorUp } from 'lucide-react';
+import { MicOff, VideoOff, Play, MonitorUp, Hand, Pin, PinOff } from 'lucide-react';
 
-export default function VideoTile({ stream, userName, muted = false, audioEnabled = true, videoEnabled = true, speaking = false, isLocal = false, presenting = false, size = 'normal' }) {
+export default function VideoTile({
+  stream, userName, avatar = '', muted = false, audioEnabled = true, videoEnabled = true,
+  speaking = false, isLocal = false, presenting = false, size = 'normal',
+  hand = false, pinned = false, onPin, sinkId = '',
+}) {
   const videoRef = useRef(null);
   const [blocked, setBlocked] = useState(false);
 
@@ -14,6 +18,13 @@ export default function VideoTile({ stream, userName, muted = false, audioEnable
     const attempt = video.play();
     if (attempt?.catch) attempt.catch(() => setBlocked(true));
   }, [stream]);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (video && sinkId && typeof video.setSinkId === 'function') {
+      video.setSinkId(sinkId).catch(() => {});
+    }
+  }, [sinkId]);
 
   const resume = () => {
     videoRef.current?.play().then(() => setBlocked(false)).catch(() => {});
@@ -31,7 +42,7 @@ export default function VideoTile({ stream, userName, muted = false, audioEnable
       initial={{ opacity: 0, scale: 0.97 }}
       animate={{ opacity: 1, scale: 1 }}
       exit={{ opacity: 0, scale: 0.97 }}
-      className={`relative bg-ink-800 rounded-[22px] overflow-hidden flex items-center justify-center h-full w-full
+      className={`group relative bg-ink-800 rounded-[22px] overflow-hidden flex items-center justify-center h-full w-full
         ${speaking ? 'speaking-ring' : 'ring-1 ring-white/[0.06]'}
         ${size === 'large' ? 'min-h-[240px]' : 'min-h-[160px]'}
         transition-shadow duration-300`}
@@ -47,15 +58,37 @@ export default function VideoTile({ stream, userName, muted = false, audioEnable
       {!showVideo && (
         <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-b from-ink-700 to-ink-900">
           <div className="absolute inset-0 dot-grid-dark opacity-60" />
-          <div className="relative w-20 h-20 rounded-full bg-paper-200 text-ink-900 flex items-center justify-center font-display text-3xl">
-            {initials}
-          </div>
+          {avatar ? (
+            <img src={avatar} alt="" className="relative w-24 h-24 rounded-full object-cover ring-2 ring-white/15" draggable={false} />
+          ) : (
+            <div className="relative w-20 h-20 rounded-full bg-paper-200 text-ink-900 flex items-center justify-center font-display text-3xl">
+              {initials}
+            </div>
+          )}
         </div>
       )}
 
       {blocked && showVideo && (
         <button onClick={resume} className="absolute inset-0 flex items-center justify-center bg-ink-950/60 text-paper-50 text-sm gap-2">
           <Play size={18} /> Tap to play
+        </button>
+      )}
+
+      {hand && (
+        <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 bg-paper-50 text-ink-900 text-[11px] font-medium rounded-full px-2.5 py-1 shadow-lift" title="Hand raised">
+          <Hand size={12} className="text-ember-500" /> Hand raised
+        </span>
+      )}
+
+      {onPin && (
+        <button
+          onClick={onPin}
+          aria-label={pinned ? 'Unpin' : 'Pin to main view'}
+          title={pinned ? 'Unpin' : 'Pin to main view'}
+          className={`absolute ${hand ? 'top-12' : 'top-3'} right-3 w-8 h-8 rounded-full flex items-center justify-center backdrop-blur-md transition-opacity
+                      ${pinned ? 'bg-ember-500 text-white opacity-100' : 'bg-ink-950/60 text-paper-50 opacity-0 group-hover:opacity-100 focus-visible:opacity-100'}`}
+        >
+          {pinned ? <PinOff size={14} /> : <Pin size={14} />}
         </button>
       )}
 

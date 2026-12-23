@@ -4,7 +4,7 @@ import Silhouette from './Silhouette.jsx';
 
 export default function AuthAside() {
   return (
-    <aside className="relative hidden lg:flex flex-col justify-between overflow-hidden p-12 bg-ink-900 grain-dark">
+    <aside data-theme="light" className="relative hidden lg:flex flex-col justify-between overflow-hidden p-12 bg-ink-900 grain-dark">
       <div className="absolute inset-0 dot-grid-dark" />
       <div className="absolute -right-24 top-24 w-[26rem] grid grid-cols-2 gap-3 rotate-[6deg] opacity-90">
         {[0, 1, 2, 3].map((i) => (

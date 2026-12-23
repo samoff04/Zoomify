@@ -1,5 +1,6 @@
 import React from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
+import { ThemeProvider } from './context/ThemeContext.jsx';
 import { AuthProvider } from './context/AuthContext.jsx';
 import { SocketProvider } from './context/SocketContext.jsx';
 import ProtectedRoute from './components/layout/ProtectedRoute.jsx';
@@ -9,9 +10,11 @@ import DashboardPage from './pages/DashboardPage.jsx';
 import MeetingPage from './pages/MeetingPage.jsx';
 import LandingPage from './pages/LandingPage.jsx';
 import JoinPage from './pages/JoinPage.jsx';
+import SettingsPage from './pages/SettingsPage.jsx';
 
 export default function App() {
   return (
+    <ThemeProvider>
     <AuthProvider>
       <SocketProvider>
         <Routes>
@@ -22,10 +25,14 @@ export default function App() {
           <Route path="/dashboard" element={
             <ProtectedRoute><DashboardPage /></ProtectedRoute>
           } />
+          <Route path="/settings" element={
+            <ProtectedRoute><SettingsPage /></ProtectedRoute>
+          } />
           <Route path="/meeting/:roomId" element={<MeetingPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </SocketProvider>
     </AuthProvider>
+    </ThemeProvider>
   );
 }

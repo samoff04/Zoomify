@@ -51,6 +51,39 @@ const meetingSchema = new mongoose.Schema(
       type: String,
       default: '',
     },
+    description: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: 300,
+    },
+    scheduledFor: Date,
+    actionItems: [
+      {
+        text: { type: String, maxlength: 240 },
+        done: { type: Boolean, default: false },
+        createdAt: { type: Date, default: Date.now },
+      },
+    ],
+    transcript: [
+      {
+        speaker: String,
+        text: String,
+        at: Date,
+      },
+    ],
+    airtime: [
+      {
+        name: String,
+        seconds: Number,
+      },
+    ],
+    polls: [
+      {
+        question: String,
+        options: [{ text: String, votes: Number }],
+      },
+    ],
     maxParticipants: {
       type: Number,
       default: 10,

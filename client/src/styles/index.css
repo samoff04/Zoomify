@@ -3,13 +3,51 @@
 @tailwind utilities;
 
 @layer base {
+  :root,
+  [data-theme='light'] {
+    color-scheme: light;
+    --paper-50: 252 251 248;
+    --paper-100: 246 243 236;
+    --paper-200: 237 233 223;
+    --paper-300: 223 217 203;
+    --paper-400: 189 182 164;
+    --ink-950: 13 13 11;
+    --ink-900: 22 22 20;
+    --ink-800: 32 32 29;
+    --ink-700: 44 44 40;
+    --ink-600: 61 61 55;
+    --ink-500: 90 90 82;
+    --ink-400: 124 124 115;
+    --ink-300: 163 163 154;
+  }
+
+  [data-theme='dark'] {
+    color-scheme: dark;
+    --paper-50: 28 27 25;
+    --paper-100: 18 17 16;
+    --paper-200: 38 37 33;
+    --paper-300: 56 54 48;
+    --paper-400: 98 94 85;
+    --ink-950: 252 251 248;
+    --ink-900: 243 239 230;
+    --ink-800: 232 227 216;
+    --ink-700: 207 201 188;
+    --ink-600: 180 174 160;
+    --ink-500: 150 145 134;
+    --ink-400: 122 118 108;
+    --ink-300: 93 89 81;
+  }
+}
+
+@layer base {
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   html { scroll-behavior: smooth; }
 
   body {
-    background-color: #F6F3EC;
-    color: #161614;
+    background-color: rgb(var(--paper-100));
+    color: rgb(var(--ink-900));
+    transition: background-color 0.25s ease, color 0.25s ease;
     font-family: 'Inter', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -20,8 +58,8 @@
 
   ::-webkit-scrollbar { width: 10px; height: 10px; }
   ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: rgba(22,22,20,0.22); border-radius: 10px; border: 3px solid transparent; background-clip: content-box; }
-  ::-webkit-scrollbar-thumb:hover { background: rgba(22,22,20,0.4); background-clip: content-box; }
+  ::-webkit-scrollbar-thumb { background: rgb(var(--ink-900) / 0.22); border-radius: 10px; border: 3px solid transparent; background-clip: content-box; }
+  ::-webkit-scrollbar-thumb:hover { background: rgb(var(--ink-900) / 0.4); background-clip: content-box; }
 
   :focus-visible { outline: 2px solid #F2521F; outline-offset: 2px; }
 }
@@ -108,7 +146,7 @@
   }
 
   .dot-grid {
-    background-image: radial-gradient(rgba(22,22,20,0.14) 1px, transparent 1px);
+    background-image: radial-gradient(rgb(var(--ink-900) / 0.14) 1px, transparent 1px);
     background-size: 22px 22px;
   }
 

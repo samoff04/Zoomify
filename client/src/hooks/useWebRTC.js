@@ -113,6 +113,10 @@ export const useWebRTC = (socket, localStream, roomId) => {
         socketId: id,
         userName: name,
         stream: remoteStream,
+        userId: info.userId || null,
+        avatar: info.avatar || '',
+        isHost: !!info.isHost,
+        hand: !!info.hand,
         audio: info.audio !== false,
         video: info.video !== false,
         screen: !!info.screen,
@@ -200,15 +204,17 @@ export const useWebRTC = (socket, localStream, roomId) => {
     };
   }, [socket, roomId]);
 
-  const replaceVideoTrack = useCallback(async (track) => {
-    outgoingVideoRef.current = track;
+  const replaceTrack = useCallback(async (kind, track) => {
+    if (kind === 'video') outgoingVideoRef.current = track;
     await Promise.all(
       Object.values(peerConnectionsRef.current).map((pc) => {
-        const transceiver = pc.getTransceivers().find((t) => t.receiver?.track?.kind === 'video');
+        const transceiver = pc.getTransceivers().find((t) => t.receiver?.track?.kind === kind);
         return transceiver ? transceiver.sender.replaceTrack(track).catch(() => {}) : null;
       })
     );
   }, []);
 
-  return { peerConnectionsRef, replaceVideoTrack };
+  const replaceVideoTrack = useCallback((track) => replaceTrack('video', track), [replaceTrack]);
+
+  return { peerConnectionsRef, replaceVideoTrack, replaceTrack };
 };

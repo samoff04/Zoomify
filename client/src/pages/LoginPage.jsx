@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { Mail, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import Logo from '../components/ui/Logo.jsx';
+import ThemeToggle from '../components/ui/ThemeToggle.jsx';
 import AuthAside from '../components/ui/AuthAside.jsx';
 import toast from 'react-hot-toast';
 
@@ -47,6 +48,7 @@ export default function LoginPage() {
           className="relative w-full max-w-[400px]"
         >
           <div className="lg:hidden mb-12"><Logo size="md" /></div>
+          <div className="fixed top-5 right-5 z-20"><ThemeToggle /></div>
 
           <p className="eyebrow mb-4">Sign in</p>
           <h1 className="font-display text-[56px] leading-[1] tracking-tight text-ink-900 mb-3">Welcome back</h1>

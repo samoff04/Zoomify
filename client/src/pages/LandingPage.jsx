@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
+import ThemeToggle from '../components/ui/ThemeToggle.jsx';
 import { motion } from 'framer-motion';
 import { ArrowRight, Mic, Video, MessageSquare, Smile, Sparkles, PhoneOff, Check } from 'lucide-react';
 import Logo from '../components/ui/Logo.jsx';
@@ -31,7 +32,7 @@ function MeetingMock() {
     <div className="relative">
       <div className="absolute -inset-x-6 -bottom-10 h-24 bg-ink-900/20 blur-3xl rounded-full" />
 
-      <div className="relative bg-ink-950 rounded-[32px] p-3 shadow-lift grain-dark overflow-hidden">
+      <div data-theme="light" className="relative bg-ink-950 rounded-[32px] p-3 shadow-lift grain-dark overflow-hidden">
         <div className="flex items-center justify-between px-4 py-3">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-white/15" />
@@ -143,7 +144,7 @@ function NotesDemo() {
 function ReactionsDemo() {
   const list = ['🔥', '🎉', '👏', '🚀', '❤️'];
   return (
-    <div className="relative bg-ink-900 rounded-[28px] h-full min-h-[280px] overflow-hidden grain-dark">
+    <div data-theme="light" className="relative bg-ink-900 rounded-[28px] h-full min-h-[280px] overflow-hidden grain-dark">
       <div className="absolute inset-0 dot-grid-dark" />
       {list.map((e, i) => (
         <motion.span
@@ -167,7 +168,7 @@ function ReactionsDemo() {
 
 function FocusDemo() {
   return (
-    <div className="relative bg-ink-900 rounded-[28px] h-full min-h-[280px] overflow-hidden p-5 grain-dark">
+    <div data-theme="light" className="relative bg-ink-900 rounded-[28px] h-full min-h-[280px] overflow-hidden p-5 grain-dark">
       <div className="grid grid-cols-3 gap-3 items-center">
         <div className="relative aspect-[3/4] rounded-2xl overflow-hidden blur-[3px] opacity-40"><Silhouette tone={1} /></div>
         <div className="relative aspect-[3/4] rounded-2xl overflow-hidden speaking-ring scale-[1.06]"><Silhouette tone={0} />
@@ -214,6 +215,7 @@ export default function LandingPage() {
             <a href="#how" className="hover:text-ink-900 transition-colors">How it works</a>
           </div>
           <div className="flex items-center gap-2.5">
+            <ThemeToggle />
             {isAuthenticated ? (
               <Link to="/dashboard" className="btn-primary py-2 px-5 text-sm">Dashboard</Link>
             ) : (
@@ -270,7 +272,7 @@ export default function LandingPage() {
         </motion.div>
       </section>
 
-      <section id="features" className="relative bg-ink-950 text-paper-50 grain-dark">
+      <section id="features" data-theme="light" className="relative bg-ink-950 text-paper-50 grain-dark">
         <div className="max-w-6xl mx-auto px-6 py-28">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
@@ -349,7 +351,7 @@ export default function LandingPage() {
             </h2>
             <p className="text-white/80 mb-10 max-w-md mx-auto text-lg">Create a free account and start your first call in seconds.</p>
             <Link to={isAuthenticated ? '/dashboard' : '/register'}>
-              <motion.button whileTap={{ scale: 0.97 }} className="inline-flex items-center gap-2 bg-ink-900 hover:bg-ink-700 text-paper-50 font-medium text-[15px] px-9 py-4 rounded-full transition-colors">
+              <motion.button whileTap={{ scale: 0.97 }} data-theme="light" className="inline-flex items-center gap-2 bg-ink-900 hover:bg-ink-700 text-paper-50 font-medium text-[15px] px-9 py-4 rounded-full transition-colors">
                 {isAuthenticated ? 'Go to dashboard' : 'Create free account'} <ArrowRight size={17} />
               </motion.button>
             </Link>

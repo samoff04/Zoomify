@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Clock, Users, Video, ArrowUpRight, Link2 } from 'lucide-react';
+import { Clock, Users, ArrowUpRight, Link2, CalendarPlus, Video } from 'lucide-react';
 
 const STATUS_STYLES = {
   active:  'text-moss-500 bg-moss-500/10',
@@ -14,9 +14,10 @@ const DOT_STYLES = {
   waiting: 'bg-ember-500 animate-pulse-soft',
 };
 
-export default function MeetingCard({ meeting, onJoin, onCopy }) {
+export default function MeetingCard({ meeting, onJoin, onCopy, onCalendar }) {
   const isActive = meeting.status === 'active' || meeting.status === 'waiting';
-  const date = new Date(meeting.createdAt);
+  const scheduled = meeting.scheduledFor && meeting.status === 'waiting' ? new Date(meeting.scheduledFor) : null;
+  const date = scheduled || new Date(meeting.createdAt);
 
   return (
     <motion.div
@@ -43,6 +44,11 @@ export default function MeetingCard({ meeting, onJoin, onCopy }) {
           <span className="flex items-center gap-1.5">
             <Users size={12} /> {meeting.participants?.length || 0} joined
           </span>
+          {scheduled && (
+            <span className="flex items-center gap-1.5 text-ember-600">
+              <Clock size={12} /> {scheduled.toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' })}
+            </span>
+          )}
           {meeting.duration > 0 && (
             <span className="flex items-center gap-1.5">
               <Clock size={12} /> {meeting.duration} min
@@ -50,7 +56,7 @@ export default function MeetingCard({ meeting, onJoin, onCopy }) {
           )}
           {!isActive && (
             <span className="flex items-center gap-1.5">
-              <Video size={12} /> Recorded in history
+              <Video size={12} /> Completed
             </span>
           )}
         </div>
@@ -58,6 +64,16 @@ export default function MeetingCard({ meeting, onJoin, onCopy }) {
 
       {isActive ? (
         <div className="flex items-center gap-2">
+          {scheduled && onCalendar && (
+            <button
+              onClick={() => onCalendar(meeting)}
+              title="Add to calendar"
+              aria-label="Add to calendar"
+              className="w-10 h-10 rounded-full border border-ink-900/15 text-ink-600 hover:text-ink-900 hover:border-ink-900/40 flex items-center justify-center transition-colors"
+            >
+              <CalendarPlus size={15} />
+            </button>
+          )}
           {onCopy && (
             <button
               onClick={() => onCopy(meeting.roomId)}

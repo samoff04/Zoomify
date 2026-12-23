@@ -1,6 +1,6 @@
 # Zoomify
 
-A real-time video meeting app built with the MERN stack and WebRTC, featuring video calls, guest invite links, live chat, screen sharing, and auto-generated meeting notes.
+A real-time video meeting app built with the MERN stack and WebRTC. It covers the everyday meeting toolkit (lobby, host controls, polls, captions, scheduling) and adds three features aimed at making meetings fairer and more useful afterwards.
 
 ## Tech Stack
 
@@ -15,20 +15,35 @@ A real-time video meeting app built with the MERN stack and WebRTC, featuring vi
 ![alt text](docs/image-2.png)
 ![alt text](docs/image-3.png)
 ![alt text](docs/image-4.png)
+![alt text](docs/image-5.png)
 
 ## Features
 
-- Peer-to-peer audio and video calls using WebRTC, with up to 10 participants per room.
-- Create meetings and share an invite link. Join as a registered user or as a guest.
+**Meetings**
+- Peer-to-peer audio and video calls with up to 10 participants per room.
+- Pre-join lobby with camera preview, microphone level meter and device pickers.
+- Invite links. Join as a registered user or as a guest.
+- Schedule meetings for later, with an Upcoming list and an `.ics` calendar download.
+- Camera, microphone and speaker switching during a call.
+- Screen sharing, raise hand, animated reactions and live chat with an unread badge.
+- Grid and speaker layouts, pin any participant, fullscreen and keyboard shortcuts (press `?` in a meeting).
 - Join still works when the camera or microphone is blocked or unavailable.
-- Live chat with an unread badge, saved to the meeting record.
-- Screen sharing.
-- Meeting notes generated from the call: participants, duration, decisions, action items and reactions. These are rule-based, not an LLM.
-- Animated emoji reactions.
-- Focus Mode that dims everyone except the active speaker.
-- Meetings end automatically when the room is empty. Meeting history and stats are shown on the dashboard.
-- JWT authentication, protected routes and server-side room validation.
-- Responsive interface with smooth animations.
+
+**Host controls**
+- Waiting room with admit and decline, lock meeting, mute all, ask a participant to mute, remove a participant, end for everyone.
+- Host-run polls with live results.
+
+**What makes it different**
+- **Airtime meter:** shows how much each person has spoken and nudges when one voice dominates, so quieter people get a say. Totals are saved with the meeting.
+- **Follow-ups tracker:** action items found in chat and captions, plus ones you add by hand, are saved per meeting and collected on your dashboard as a checklist.
+- **Captions to notes:** live captions (Chrome and Edge) feed a downloadable transcript and the generated meeting notes, which also include decisions, poll results and airtime. Notes are rule-based, not produced by a language model.
+
+**Account**
+- Profile photo upload with zoom and reposition, name, headline and bio.
+- Preferences: join muted, join with camera off, captions on by default.
+- Light, dark or system theme.
+- Change password and delete account.
+- JWT authentication and protected routes.
 
 ## Getting Started
 
