@@ -193,11 +193,11 @@ function ProfileTab() {
       <div className="grid grid-cols-2 gap-4">
         <div className="card !p-6">
           <p className="eyebrow mb-3">Meetings</p>
-          <p className="font-display text-5xl text-ink-900">{user.totalMeetings || 0}</p>
+          <p className="font-display text-4xl font-semibold text-ink-900">{user.totalMeetings || 0}</p>
         </div>
         <div className="card !p-6">
           <p className="eyebrow mb-3">Minutes</p>
-          <p className="font-display text-5xl text-ink-900">{user.totalMinutes || 0}</p>
+          <p className="font-display text-4xl font-semibold text-ink-900">{user.totalMinutes || 0}</p>
         </div>
       </div>
 
@@ -444,7 +444,7 @@ export default function SettingsPage() {
       <main className="max-w-5xl mx-auto px-6 pt-14 pb-24">
         <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="mb-10">
           <p className="eyebrow mb-4">Account</p>
-          <h1 className="font-display text-6xl md:text-7xl leading-[0.95] tracking-tight text-ink-900">
+          <h1 className="font-display text-4xl md:text-5xl font-semibold leading-[1.05] tracking-[-0.03em] text-ink-900">
             Your <em className="text-ember-500">space.</em>
           </h1>
         </motion.div>

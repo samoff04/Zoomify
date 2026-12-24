@@ -55,7 +55,7 @@ function Lobby({ meeting, roomId }) {
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="relative w-full max-w-[920px]">
         <div className="flex justify-center mb-8"><Logo size="md" /></div>
 
-        <div className="grid md:grid-cols-[1.25fr_1fr] bg-paper-50 border border-ink-900/10 rounded-[32px] overflow-hidden shadow-lift">
+        <div className="grid md:grid-cols-[1.25fr_1fr] bg-paper-50 border border-ink-900/10 rounded-2xl overflow-hidden shadow-lift">
           <div data-theme="light" className="relative min-h-[340px] bg-ink-900 grain-dark">
             <video
               ref={videoRef}
@@ -215,7 +215,7 @@ export default function JoinPage() {
     <div className="min-h-screen bg-paper-100 flex items-center justify-center px-4 text-center">
       <div>
         <p className="eyebrow mb-3">Meeting ended</p>
-        <h2 className="font-display text-5xl tracking-tight text-ink-900 mb-3">{meeting.title}</h2>
+        <h2 className="font-display text-3xl font-semibold tracking-tight text-ink-900 mb-3">{meeting.title}</h2>
         <p className="text-ink-500 mb-9">This meeting has already finished.</p>
         <button onClick={() => navigate(isAuthenticated ? '/dashboard' : '/')} className="btn-primary">
           {isAuthenticated ? 'Back to dashboard' : 'Go home'}
@@ -231,7 +231,7 @@ export default function JoinPage() {
           <SearchX size={24} className="text-ink-500" />
         </div>
         <p className="eyebrow mb-3">404</p>
-        <h2 className="font-display text-5xl tracking-tight text-ink-900 mb-3">Meeting not found</h2>
+        <h2 className="font-display text-3xl font-semibold tracking-tight text-ink-900 mb-3">Meeting not found</h2>
         <p className="text-ink-500 mb-9">This meeting doesn't exist or has ended.</p>
         <button onClick={() => navigate('/')} className="btn-primary">Go home</button>
       </div>

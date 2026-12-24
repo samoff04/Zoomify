@@ -6,8 +6,7 @@ import Silhouette from './Silhouette.jsx';
 
 export default function AuthAside() {
   return (
-    <aside data-theme="light" className="relative hidden lg:flex flex-col justify-between overflow-hidden p-12 bg-ink-950">
-      <div className="absolute inset-0 line-grid opacity-[0.35] [mask-image:radial-gradient(80%_70%_at_60%_40%,#000,transparent)]" />
+    <aside data-theme="light" className="relative hidden lg:flex flex-col justify-between overflow-hidden p-12 bg-[#14171F]">
       <div className="aurora-blob absolute -top-32 -right-24 w-[34rem] h-[34rem] rounded-full bg-ember-500/35 animate-aurora" />
       <div className="aurora-blob absolute -bottom-40 -left-24 w-[30rem] h-[30rem] rounded-full bg-iris-500/25 animate-aurora [animation-delay:-8s]" />
 

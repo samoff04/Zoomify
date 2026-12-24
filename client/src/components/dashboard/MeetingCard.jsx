@@ -26,7 +26,7 @@ export default function MeetingCard({ meeting, onJoin, onCopy, onCalendar }) {
       className="group grid grid-cols-[auto_1fr_auto] items-center gap-5 py-5 border-t border-ink-900/10 first:border-t-0"
     >
       <div className="w-14 text-center leading-none">
-        <p className="font-display text-3xl text-ink-900">{date.getDate()}</p>
+        <p className="font-display text-2xl font-semibold text-ink-900">{date.getDate()}</p>
         <p className="font-mono text-[10px] uppercase tracking-widest text-ink-400 mt-1">
           {date.toLocaleDateString(undefined, { month: 'short' })}
         </p>

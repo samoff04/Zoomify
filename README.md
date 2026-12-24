@@ -1,14 +1,14 @@
 # Zoomify
 
-A real-time video conferencing platform built with the MERN stack and WebRTC, featuring interactive meetings, host controls, live captions, and tools that make collaboration more productive.
+A real-time video meeting app built with the MERN stack and WebRTC. It covers the everyday meeting toolkit and adds features that make meetings fairer and more useful afterwards.
 
 ## Tech Stack
 
 **Frontend:** React, Vite, Tailwind CSS, Framer Motion, Zustand, Socket.io Client
 
-**Backend:** Node.js, Express.js, MongoDB, Mongoose, Socket.io, JWT, WebRTC
+**Backend:** Node.js, Express.js, MongoDB, Mongoose, Socket.io, JWT
 
-## Preview
+## Overview
 
 ![alt text](docs/image.png)
 ![alt text](docs/image-1.png)
@@ -16,65 +16,52 @@ A real-time video conferencing platform built with the MERN stack and WebRTC, fe
 ![alt text](docs/image-3.png)
 ![alt text](docs/image-4.png)
 ![alt text](docs/image-5.png)
+![alt text](docs/image-6.png)
 
-## Key Features
+## Features
 
-- **Real-Time Meetings:** Peer-to-peer audio/video calls, screen sharing, live chat, reactions, and support for up to 10 participants.
-- **Meeting Lobby:** Camera preview, microphone testing, and device selection before joining.
-- **Host Controls:** Waiting rooms, participant management, meeting locks, mute controls, and live polls.
-- **Live Captions:** Browser-based captions with downloadable transcripts.
-- **Airtime Meter:** Tracks speaking time to encourage balanced participation.
-- **Follow-up Tracker:** Collects action items from chat and captions into a meeting checklist.
-- **Meeting Notes:** Generates structured notes containing decisions, poll results, and airtime summaries.
-- **Scheduling:** Schedule meetings, manage upcoming sessions, and download calendar invitations.
-- **Authentication:** JWT-based authentication, Google sign-in, password reset, and protected routes.
-- **Personalization:** Profile management, theme preferences, and meeting settings.
-- **Session Security:** Automatic inactivity logout and multi-device session management.
+- **Meetings:** peer-to-peer video for up to 10 people, pre-join lobby with device preview, guest join via invite link, scheduling with `.ics` export, screen sharing, chat, reactions, raise hand, grid and speaker layouts.
+- **Host controls:** waiting room, lock meeting, mute all, remove participant, end for everyone, live polls.
+- **Airtime meter:** shows how much each person has spoken and nudges when one voice dominates.
+- **Follow-ups tracker:** action items from chat and captions are saved per meeting and collected on the dashboard.
+- **Captions to notes:** live captions feed a downloadable transcript and rule-based meeting notes.
+- **Account:** email or Google sign-in, forgot password, profile photo editor, light and dark theme, preferences.
+- **Security:** session-only sign-in by default, 30-minute idle logout, sign out other devices, hashed single-use reset tokens, rate limiting.
 
 ## Getting Started
 
 **Requirements:** Node.js 20+ and MongoDB.
-
-### 1. Clone the repository
 
 ```bash
 git clone https://github.com/samoff04/Zoomify.git
 cd Zoomify
 ```
 
-### 2. Configure the backend
+**Backend**
 
 ```bash
 cd server
 npm install
 ```
 
-Create a `server/.env` file:
-
-Start the backend:
+Create `server/.env`:
 
 ```bash
 npm run dev
 ```
 
-### 3. Configure the frontend
-
-Open another terminal:
+**Frontend**
 
 ```bash
 cd client
 npm install
 ```
 
-Create a `client/.env` file:
-
-Start the frontend:
+Create `client/.env`:
 
 ```bash
 npm run dev
 ```
-
-Open the local URL displayed in the terminal, usually `http://localhost:5173`.
 
 ## Author
 

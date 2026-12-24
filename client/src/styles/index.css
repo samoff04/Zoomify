@@ -90,7 +90,7 @@
 
   .btn-accent {
     @apply relative overflow-hidden inline-flex items-center justify-center gap-2 font-medium text-sm text-white px-6 py-3 rounded-full
-           bg-ember-500 border border-ember-500 transition-all duration-200 shadow-glow
+           bg-ember-500 border border-ember-500 transition-all duration-200
            hover:bg-ember-600 hover:-translate-y-px active:translate-y-0 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0;
   }
 
@@ -113,27 +113,23 @@
   }
 
   .card {
-    @apply bg-paper-50/80 backdrop-blur-xl border border-ink-900/[0.08] rounded-3xl p-7 shadow-soft;
+    @apply bg-paper-50 border border-ink-900/[0.08] rounded-2xl p-7 shadow-soft;
   }
 
   .glass {
-    @apply bg-paper-50/70 backdrop-blur-xl border border-ink-900/[0.08];
+    @apply bg-paper-50 border border-ink-900/[0.08];
   }
 
   .avatar {
-    @apply rounded-full flex items-center justify-center font-semibold text-paper-50 flex-shrink-0
-           bg-gradient-to-br from-ink-700 to-ink-900;
+    @apply rounded-full flex items-center justify-center font-semibold text-white flex-shrink-0 bg-[#2B3141];
   }
 
   .eyebrow {
-    @apply inline-flex items-center gap-2 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-ink-500;
+    @apply inline-flex items-center gap-2 text-[13px] font-semibold text-ember-500;
   }
 
   .gradient-text {
-    background: linear-gradient(100deg, #FF5A2D 0%, #FF8A4D 55%, #FFB27A 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+    color: #FF5A2D;
   }
 
   .hairline {
@@ -177,8 +173,7 @@
   }
 
   .aurora-blob {
-    filter: blur(70px);
-    will-change: transform;
+    display: none;
   }
 
   .text-balance { text-wrap: balance; }

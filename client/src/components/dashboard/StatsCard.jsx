@@ -13,9 +13,9 @@ export default function StatsCard({ icon: Icon, label, value, color = 'brand', d
     >
       <div className="flex items-center gap-2 mb-4 text-ink-400">
         <Icon size={14} />
-        <span className="font-mono text-[11px] uppercase tracking-[0.14em]">{label}</span>
+        <span className="text-[13px] font-medium">{label}</span>
       </div>
-      <p className={`font-display text-6xl leading-none tracking-tight ${accent[color] || accent.brand}`}>{value}</p>
+      <p className={`font-display text-4xl font-semibold leading-none tracking-tight ${accent[color] || accent.brand}`}>{value}</p>
     </motion.div>
   );
 }

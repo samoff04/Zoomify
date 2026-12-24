@@ -153,9 +153,8 @@ function HeroStage() {
 function Bento({ icon: Icon, title, desc, className = '', children, delay = 0 }) {
   return (
     <Reveal delay={delay} className={className}>
-      <div className="group relative h-full glass rounded-[28px] p-7 overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-lift hover:border-ink-900/15">
-        <div className="absolute -top-20 -right-20 w-56 h-56 rounded-full bg-ember-500/0 group-hover:bg-ember-500/10 blur-3xl transition-all duration-500" />
-        <span className="relative w-10 h-10 rounded-xl bg-ink-900 text-paper-50 flex items-center justify-center mb-5"><Icon size={18} /></span>
+      <div className="group relative h-full glass rounded-2xl p-7 overflow-hidden transition-all duration-300 hover:shadow-lift hover:border-ink-900/15">
+                <span className="relative w-10 h-10 rounded-xl bg-ember-500/10 text-ember-500 flex items-center justify-center mb-5"><Icon size={18} /></span>
         <h3 className="relative font-display text-xl font-semibold text-ink-900 mb-2">{title}</h3>
         <p className="relative text-ink-500 text-[15px] leading-relaxed max-w-md">{desc}</p>
         {children}
@@ -190,11 +189,10 @@ export default function LandingPage() {
   const primaryTo = isAuthenticated ? '/dashboard' : '/register';
   return (
     <div className="relative min-h-screen bg-paper-100 overflow-x-hidden">
-      <div className="absolute inset-x-0 top-0 h-[900px] line-grid opacity-70 [mask-image:radial-gradient(70%_60%_at_50%_0%,#000,transparent)] pointer-events-none" />
-      <div className="aurora-blob absolute -top-40 left-1/2 -translate-x-1/2 w-[60rem] h-[26rem] rounded-full bg-gradient-to-r from-ember-500/20 via-iris-500/15 to-ember-300/15 animate-aurora pointer-events-none" />
+            <div className="aurora-blob absolute -top-40 left-1/2 -translate-x-1/2 w-[60rem] h-[26rem] rounded-full bg-gradient-to-r from-ember-500/20 via-iris-500/15 to-ember-300/15 animate-aurora pointer-events-none" />
 
-      <header className="fixed top-4 inset-x-0 z-40 px-4">
-        <nav className="glass max-w-5xl mx-auto h-14 rounded-full pl-5 pr-2 flex items-center justify-between shadow-soft">
+      <header className="fixed top-0 inset-x-0 z-40 bg-paper-100/95 backdrop-blur border-b border-ink-900/[0.08]">
+        <nav className="max-w-6xl mx-auto h-16 px-6 flex items-center justify-between">
           <Logo size="sm" />
           <div className="hidden md:flex items-center gap-8 text-sm text-ink-600">
             <a href="#features" className="hover:text-ink-900 transition-colors">Features</a>
@@ -214,17 +212,11 @@ export default function LandingPage() {
         </nav>
       </header>
 
-      <section className="relative pt-40 pb-28 px-6">
+      <section className="relative pt-36 pb-28 px-6">
         <div className="max-w-5xl mx-auto text-center mb-20">
-          <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex justify-center mb-7">
-            <span className="glass inline-flex items-center gap-2 rounded-full pl-2 pr-4 py-1.5 text-[13px] text-ink-600">
-              <span className="bg-ember-500 text-white text-[10px] font-semibold uppercase tracking-wider rounded-full px-2 py-0.5">New</span>
-              Follow-ups that track themselves
-            </span>
-          </motion.div>
           <motion.h1
             initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="font-display text-[44px] sm:text-6xl lg:text-[84px] leading-[0.98] font-semibold tracking-[-0.045em] text-ink-900 text-balance"
+            className="font-display text-[40px] sm:text-5xl lg:text-[72px] leading-[1.02] font-semibold tracking-[-0.04em] text-ink-900 text-balance"
           >
             Meetings that <span className="gradient-text">end with answers</span>.
           </motion.h1>
@@ -253,7 +245,7 @@ export default function LandingPage() {
       <section id="features" className="relative px-6 py-24">
         <div className="max-w-6xl mx-auto">
           <Reveal className="max-w-2xl mb-14">
-            <p className="eyebrow mb-4"><span className="w-1.5 h-1.5 rounded-full bg-ember-500" />Features</p>
+            <p className="eyebrow mb-3">Features</p>
             <h2 className="font-display text-4xl md:text-5xl font-semibold tracking-[-0.04em] text-ink-900 text-balance">
               Everything a call needs. Nothing it doesn&rsquo;t.
             </h2>
@@ -285,14 +277,14 @@ export default function LandingPage() {
       <section id="how" className="relative px-6 py-24">
         <div className="max-w-6xl mx-auto">
           <Reveal className="max-w-2xl mb-14">
-            <p className="eyebrow mb-4"><span className="w-1.5 h-1.5 rounded-full bg-ember-500" />How it works</p>
+            <p className="eyebrow mb-3">How it works</p>
             <h2 className="font-display text-4xl md:text-5xl font-semibold tracking-[-0.04em] text-ink-900 text-balance">From invite to follow-up in three steps.</h2>
           </Reveal>
           <div className="grid md:grid-cols-3 gap-4">
             {STEPS.map((s, i) => (
               <Reveal key={s.n} delay={i * 0.08}>
-                <div className="glass rounded-[28px] p-7 h-full">
-                  <p className="font-mono text-sm text-ember-500 mb-10">{s.n}</p>
+                <div className="glass rounded-2xl p-7 h-full">
+                  <p className="text-sm font-semibold text-ember-500 mb-10">{s.n}</p>
                   <h3 className="font-display text-xl font-semibold text-ink-900 mb-2">{s.title}</h3>
                   <p className="text-ink-500 text-[15px] leading-relaxed">{s.desc}</p>
                 </div>
@@ -304,7 +296,7 @@ export default function LandingPage() {
 
       <section className="relative px-6 py-24">
         <Reveal className="max-w-5xl mx-auto">
-          <div data-theme="light" className="relative rounded-[36px] overflow-hidden bg-ink-950 px-8 py-20 text-center">
+          <div data-theme="light" className="relative rounded-3xl overflow-hidden bg-ink-950 px-8 py-20 text-center">
             <div className="absolute inset-0 line-grid opacity-30 [mask-image:radial-gradient(60%_80%_at_50%_50%,#000,transparent)]" />
             <div className="aurora-blob absolute -top-24 left-1/4 w-96 h-96 rounded-full bg-ember-500/40 animate-aurora" />
             <div className="aurora-blob absolute -bottom-28 right-1/4 w-96 h-96 rounded-full bg-iris-500/30 animate-aurora [animation-delay:-9s]" />
