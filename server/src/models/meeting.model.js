@@ -5,6 +5,7 @@ const participantSchema = new mongoose.Schema({
   name: String,
   joinedAt: { type: Date, default: Date.now },
   leftAt: Date,
+  seconds: { type: Number, default: 0 },
   isGuest: { type: Boolean, default: false },
 });
 

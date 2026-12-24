@@ -1,3 +1,4 @@
+import { computeStats } from '../utils/stats.js';
 import jwt from 'jsonwebtoken';
 import User from '../models/user.model.js';
 import Meeting from '../models/meeting.model.js';
@@ -109,22 +110,14 @@ export const deleteAccount = async (req, res, next) => {
 
 export const getStats = async (req, res, next) => {
   try {
-    const user = await User.findById(req.user._id);
-    const meetings = await Meeting.find({
-      $or: [
-        { host: req.user._id },
-        { 'participants.user': req.user._id },
-      ],
-    }).sort({ createdAt: -1 }).limit(5);
+    const meetings = await Meeting.find({ 'participants.user': req.user._id })
+      .select('status duration participants airtime startedAt createdAt')
+      .populate('participants.user', 'name avatar')
+      .sort({ createdAt: -1 })
+      .limit(500)
+      .lean();
 
-    res.json({
-      success: true,
-      stats: {
-        totalMeetings: user.totalMeetings,
-        totalMinutes: user.totalMinutes,
-        recentMeetings: meetings,
-      },
-    });
+    res.json({ success: true, stats: computeStats(meetings, req.user) });
   } catch (err) {
     next(err);
   }

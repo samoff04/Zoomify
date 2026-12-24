@@ -141,6 +141,20 @@ export const initSocket = (io) => {
     hostSockets(roomId).forEach((id) => io.to(id).emit('waiting:list', list));
   };
 
+  const recordPresence = (socket, roomId) => {
+    if (!socket.joinedRoomAt) return;
+    const seconds = Math.max(0, Math.round((Date.now() - socket.joinedRoomAt) / 1000));
+    socket.joinedRoomAt = null;
+    const match = socket.userId
+      ? { roomId, 'participants.user': socket.userId }
+      : { roomId, participants: { $elemMatch: { isGuest: true, name: socket.userName } } };
+    const field = 'participants.$';
+    Meeting.updateOne(match, {
+      $inc: { [`${field}.seconds`]: seconds },
+      $set: { [`${field}.leftAt`]: new Date() },
+    }).catch((e) => console.error('DB error on presence:', e.message));
+  };
+
   const leaveRoom = (socket) => {
     const roomId = socket.currentRoom;
     if (!roomId) return;
@@ -150,6 +164,7 @@ export const initSocket = (io) => {
     const meta = roomMeta.get(roomId);
     if (room && room.has(socket.id)) {
       if (meta) addTalkTime(meta, room.get(socket.id), socket.userName, userKey(socket));
+      recordPresence(socket, roomId);
       room.delete(socket.id);
       socket.to(roomId).emit('peer:left', { socketId: socket.id, userName: socket.userName });
       if (room.size === 0) {
@@ -221,6 +236,8 @@ export const initSocket = (io) => {
     socket.to(roomId).emit('peer:joined', strip(me));
 
     if (isHost) emitWaitingList(roomId);
+
+    socket.joinedRoomAt = Date.now();
 
     try {
       if (meeting.status === 'waiting') {

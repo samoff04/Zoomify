@@ -5,6 +5,7 @@ import {
   Video, Plus, Link2, Clock, Users, BarChart2,
   Copy, X, ArrowUpRight, CalendarDays, CheckSquare,
 } from 'lucide-react';
+import { LiveNow, NextUp, WeekChart, TalkShare, TopPeople } from '../components/dashboard/Insights.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import {
   createMeetingAPI, getUserMeetingsAPI, getStatsAPI,
@@ -23,7 +24,7 @@ export default function DashboardPage() {
   const { user } = useAuth();
 
   const [meetings, setMeetings] = useState([]);
-  const [stats, setStats]       = useState({ totalMeetings: 0, totalMinutes: 0 });
+  const [stats, setStats]       = useState({ totalMeetings: 0, totalMinutes: 0, peopleMet: 0, liveNow: 0, avgMinutes: 0, talkShare: null, talkShareMeetings: 0, week: [], topPeople: [] });
   const [loading, setLoading]   = useState(true);
   const [creating, setCreating] = useState(false);
   const [showJoin, setShowJoin] = useState(false);
@@ -35,7 +36,7 @@ export default function DashboardPage() {
   const [time, setTime]         = useState('');
   const [description, setDescription] = useState('');
   const [followUps, setFollowUps]     = useState([]);
-  const [now]                         = useState(() => Date.now());
+  const [now, setNow]                    = useState(() => Date.now());
 
   useEffect(() => {
     Promise.all([getUserMeetingsAPI(), getStatsAPI(), getOpenActionItemsAPI().catch(() => null)])
@@ -46,6 +47,23 @@ export default function DashboardPage() {
       })
       .catch(() => toast.error('Failed to load data'))
       .finally(() => setLoading(false));
+
+    const refresh = () => {
+      if (document.hidden) return;
+      Promise.all([getUserMeetingsAPI(), getStatsAPI()])
+        .then(([mRes, sRes]) => {
+          setMeetings(mRes.data.meetings);
+          setStats(sRes.data.stats);
+          setNow(Date.now());
+        })
+        .catch(() => {});
+    };
+    const timer = setInterval(refresh, 15000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
   }, []);
 
   const closeNew = () => {
@@ -192,12 +210,23 @@ export default function DashboardPage() {
           </motion.button>
         </div>
 
+        <LiveNow meetings={meetings} />
+
         <div className="grid grid-cols-2 md:grid-cols-4 border-y border-ink-900/10 mb-16">
           <StatsCard icon={Video}     label="Meetings" value={stats.totalMeetings} color="brand" delay={0.2} />
           <StatsCard icon={Clock}     label="Minutes"  value={stats.totalMinutes}  color="cyan"  delay={0.25} />
-          <StatsCard icon={Users}     label="People met" value={meetings.reduce((a, m) => a + (m.participants?.length || 0), 0)} color="green" delay={0.3} />
-          <StatsCard icon={BarChart2} label="Live now"     value={meetings.filter((m) => m.status === 'active').length} color="orange" delay={0.35} />
+          <StatsCard icon={Users}     label="People met" value={stats.peopleMet} color="green" delay={0.3} />
+          <StatsCard icon={BarChart2} label="Live now"     value={stats.liveNow} color="orange" delay={0.35} />
         </div>
+
+        <section className="mb-14" aria-label="Insights">
+          {upcoming[0] && <div className="mb-4"><NextUp meeting={upcoming[0]} /></div>}
+          <div className="grid lg:grid-cols-[1.5fr_1fr_1fr] gap-4">
+            <WeekChart week={stats.week.length ? stats.week : []} />
+            <TalkShare share={stats.talkShare} meetings={stats.talkShareMeetings} avg={stats.avgMinutes} />
+            <TopPeople people={stats.topPeople} />
+          </div>
+        </section>
 
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}>
           {upcoming.length > 0 && (
