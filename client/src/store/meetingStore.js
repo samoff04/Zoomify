@@ -16,7 +16,9 @@ export const useMeetingStore = create((set) => ({
         ? { peers: { ...s.peers, [socketId]: { ...s.peers[socketId], ...updates } } }
         : s
     ),
-  clearPeers: () => set({ peers: {} }),
+  clearPeers: () => set({ peers: {}, network: 'good' }),
+  network: 'good',
+  setNetwork: (network) => set({ network }),
 
   audioEnabled: true,
   videoEnabled: true,
@@ -111,7 +113,7 @@ export const useMeetingStore = create((set) => ({
   setPinned: (id) => set((s) => ({ pinnedId: s.pinnedId === id ? null : id })),
 
   reset: () => set({
-    peers: {}, messages: [], reactions: [], reactionTotals: {}, aiNotes: '',
+    peers: {}, network: 'good', messages: [], reactions: [], reactionTotals: {}, aiNotes: '',
     audioEnabled: true, videoEnabled: true, screenSharing: false,
     focusMode: false, speakingPeers: new Set(), activeSpeaker: null, meetingInfo: null,
     isHost: false, locked: false, waitingRoom: false, waitingList: [],

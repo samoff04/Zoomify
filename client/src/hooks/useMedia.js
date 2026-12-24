@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import toast from 'react-hot-toast';
+import { createBackgroundProcessor, QUALITY_LEVELS } from '../utils/backgroundProcessor.js';
 
 const buildAttempts = ({ audioDeviceId, videoDeviceId } = {}) => [
   {
@@ -39,6 +40,8 @@ const describeError = (err) => {
   }
 };
 
+const setTrackEnabled = (track, value) => { track.enabled = value; };
+
 const stopTracks = (stream) => stream?.getTracks().forEach((t) => t.stop());
 
 export const useMedia = () => {
@@ -53,11 +56,19 @@ export const useMedia = () => {
   const screenStreamRef = useRef(null);
   const pendingRef      = useRef(null);
   const mountedRef      = useRef(true);
+  const rawVideoRef     = useRef(null);
+  const processorRef    = useRef(null);
+  const bgRef           = useRef({ mode: 'none', image: '' });
+  const [background, setBackgroundState] = useState('none');
 
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      processorRef.current?.stop();
+      processorRef.current = null;
+      if (rawVideoRef.current) rawVideoRef.current.stop();
+      rawVideoRef.current = null;
       stopTracks(localStreamRef.current);
       stopTracks(screenStreamRef.current);
       localStreamRef.current = null;
@@ -158,16 +169,84 @@ export const useMedia = () => {
       track.enabled = wasEnabled;
       const others = kind === 'audio' ? current.getVideoTracks() : current.getAudioTracks();
       (kind === 'audio' ? current.getAudioTracks() : current.getVideoTracks()).forEach((t) => t.stop());
-      const next = new MediaStream([...others, track]);
+      let outTrack = track;
+      if (kind === 'video') {
+        processorRef.current?.stop();
+        processorRef.current = null;
+        rawVideoRef.current?.stop();
+        rawVideoRef.current = track;
+        if (bgRef.current.mode !== 'none') {
+          try {
+            processorRef.current = await createBackgroundProcessor(track, bgRef.current);
+            outTrack = processorRef.current.track;
+            outTrack.enabled = wasEnabled;
+          } catch {
+            bgRef.current = { mode: 'none', image: '' };
+            setBackgroundState('none');
+          }
+        }
+      }
+      const next = new MediaStream([...others, outTrack]);
       localStreamRef.current = next;
       setLocalStream(next);
       if (kind === 'audio') setAudioEnabled(wasEnabled);
       else setVideoEnabled(wasEnabled);
-      return track;
+      return outTrack;
     } catch {
       toast.error(`Could not switch ${kind === 'audio' ? 'microphone' : 'camera'}`);
       return null;
     }
+  }, []);
+
+  const setBackground = useCallback(async (id, image = '') => {
+    const current = localStreamRef.current;
+    const raw = rawVideoRef.current || current?.getVideoTracks()[0];
+    if (!current || !raw) {
+      toast.error('No camera available');
+      return null;
+    }
+    rawVideoRef.current = raw;
+    const wasEnabled = current.getVideoTracks()[0]?.enabled ?? true;
+    const mode = id === 'none' ? 'none' : id === 'blur' ? 'blur' : 'image';
+    let track = raw;
+    try {
+      if (mode === 'none') {
+        processorRef.current?.stop();
+        processorRef.current = null;
+      } else if (processorRef.current) {
+        await processorRef.current.setMode(mode, image);
+        track = processorRef.current.track;
+      } else {
+        processorRef.current = await createBackgroundProcessor(raw, { mode, image });
+        track = processorRef.current.track;
+      }
+    } catch {
+      toast.error('Background effects could not start on this device');
+      return null;
+    }
+    bgRef.current = { mode, image };
+    setBackgroundState(id);
+    setTrackEnabled(track, wasEnabled);
+    const hadProcessed = current.getVideoTracks()[0];
+    if (hadProcessed === track) return track;
+    const next = new MediaStream([...current.getAudioTracks(), track]);
+    localStreamRef.current = next;
+    setLocalStream(next);
+    return track;
+  }, []);
+
+  const setCaptureQuality = useCallback(async (levelId) => {
+    const raw = rawVideoRef.current || localStreamRef.current?.getVideoTracks()[0];
+    if (!raw || raw.readyState !== 'live') return;
+    const level = QUALITY_LEVELS.find((l) => l.id === levelId);
+    const target = level?.width ? level : QUALITY_LEVELS.find((l) => l.id === '720');
+    try {
+      await raw.applyConstraints({
+        width: { ideal: target.width },
+        height: { ideal: target.height },
+        frameRate: { ideal: target.frameRate },
+      });
+    } catch { /* constraint not supported by this camera */ }
   }, []);
 
   const getCameraTrack = useCallback(
@@ -214,6 +293,12 @@ export const useMedia = () => {
   }, [stopScreenShare]);
 
   const stopMedia = useCallback(() => {
+    processorRef.current?.stop();
+    processorRef.current = null;
+    rawVideoRef.current?.stop();
+    rawVideoRef.current = null;
+    bgRef.current = { mode: 'none', image: '' };
+    setBackgroundState('none');
     stopTracks(localStreamRef.current);
     stopTracks(screenStreamRef.current);
     localStreamRef.current = null;
@@ -226,6 +311,7 @@ export const useMedia = () => {
   return {
     localStream, screenStream,
     audioEnabled, videoEnabled, screenSharing, mediaError,
+    background, setBackground, setCaptureQuality,
     startMedia, toggleAudio, toggleVideo, getCameraTrack, switchDevice,
     startScreenShare, stopScreenShare, stopMedia,
   };

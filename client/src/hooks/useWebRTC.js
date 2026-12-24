@@ -19,11 +19,40 @@ const buildIceServers = () => {
 
 const DISCONNECT_GRACE_MS = 8000;
 
+const TIERS = [
+  { scale: 1, bitrate: 2500000 },
+  { scale: 1.5, bitrate: 1200000 },
+  { scale: 2, bitrate: 600000 },
+  { scale: 3, bitrate: 250000 },
+];
+const MANUAL_BITRATE = { 360: 700000, 720: 1500000, 1080: 3000000 };
+
+const applyEncoding = (pc, levelId, tier) => {
+  pc.getTransceivers()
+    .map((t) => t.sender)
+    .filter((sender) => sender.track?.kind === 'video')
+    .forEach((sender) => {
+      const params = sender.getParameters();
+      if (!params.encodings || !params.encodings.length) params.encodings = [{}];
+      const enc = params.encodings[0];
+      if (levelId === 'auto') {
+        enc.maxBitrate = TIERS[tier].bitrate;
+        enc.scaleResolutionDownBy = TIERS[tier].scale;
+      } else {
+        enc.maxBitrate = MANUAL_BITRATE[levelId];
+        enc.scaleResolutionDownBy = 1;
+      }
+      sender.setParameters(params).catch(() => {});
+    });
+};
+
 export const useWebRTC = (socket, localStream, roomId) => {
   const peerConnectionsRef = useRef({});
   const pendingCandidatesRef = useRef({});
   const localStreamRef = useRef(localStream);
   const outgoingVideoRef = useRef(undefined);
+  const qualityRef = useRef('auto');
+  const tierRef = useRef({});
 
   useEffect(() => {
     localStreamRef.current = localStream;
@@ -36,6 +65,49 @@ export const useWebRTC = (socket, localStream, roomId) => {
     const pending = pendingCandidatesRef.current;
     const timers = {};
     const store = () => useMeetingStore.getState();
+    const calm = {};
+
+    const monitor = setInterval(async () => {
+      let worst = 'good';
+      for (const [id, pc] of Object.entries(connections)) {
+        if (pc.connectionState !== 'connected') continue;
+        let loss = 0;
+        let rtt = 0;
+        try {
+          const stats = await pc.getStats();
+          stats.forEach((r) => {
+            if (r.type === 'remote-inbound-rtp' && r.kind === 'video') {
+              loss = Math.max(loss, r.fractionLost || 0);
+              rtt = Math.max(rtt, r.roundTripTime || 0);
+            }
+          });
+        } catch {
+          continue;
+        }
+        const level = loss > 0.1 || rtt > 0.6 ? 'poor' : loss > 0.03 || rtt > 0.3 ? 'fair' : 'good';
+        if (level === 'poor') worst = 'poor';
+        else if (level === 'fair' && worst === 'good') worst = 'fair';
+        if (qualityRef.current !== 'auto') continue;
+        let tier = tierRef.current[id] ?? 0;
+        if (level === 'poor' && tier < TIERS.length - 1) {
+          tier += 1;
+          calm[id] = 0;
+        } else if (level === 'good') {
+          calm[id] = (calm[id] || 0) + 1;
+          if (calm[id] >= 3 && tier > 0) {
+            tier -= 1;
+            calm[id] = 0;
+          }
+        } else {
+          calm[id] = 0;
+        }
+        if (tier !== tierRef.current[id]) {
+          tierRef.current[id] = tier;
+          applyEncoding(pc, 'auto', tier);
+        }
+      }
+      if (store().network !== worst) store().setNetwork(worst);
+    }, 3000);
 
     const closePeer = (id) => {
       const pc = connections[id];
@@ -47,6 +119,7 @@ export const useWebRTC = (socket, localStream, roomId) => {
         delete connections[id];
       }
       delete pending[id];
+      delete tierRef.current[id];
       clearTimeout(timers[id]);
       delete timers[id];
       store().removePeer(id);
@@ -98,6 +171,13 @@ export const useWebRTC = (socket, localStream, roomId) => {
       pc.onconnectionstatechange = () => {
         const state = pc.connectionState;
         clearTimeout(timers[id]);
+        if (state === 'connected') {
+          if (tierRef.current[id] === undefined) {
+            const n = Object.keys(connections).length;
+            tierRef.current[id] = n >= 5 ? 2 : n >= 3 ? 1 : 0;
+          }
+          applyEncoding(pc, qualityRef.current, tierRef.current[id]);
+        }
         if (state === 'failed' || state === 'closed') {
           closePeer(id);
         } else if (state === 'disconnected') {
@@ -179,6 +259,7 @@ export const useWebRTC = (socket, localStream, roomId) => {
     const onPeerLeft = ({ socketId }) => closePeer(socketId);
 
     const onDisconnect = () => {
+      clearInterval(monitor);
       Object.keys(connections).forEach(closePeer);
     };
 
@@ -204,6 +285,14 @@ export const useWebRTC = (socket, localStream, roomId) => {
     };
   }, [socket, roomId]);
 
+  const setVideoQuality = useCallback((levelId) => {
+    qualityRef.current = levelId;
+    Object.entries(peerConnectionsRef.current).forEach(([id, pc]) => {
+      tierRef.current[id] = tierRef.current[id] ?? 0;
+      applyEncoding(pc, levelId, tierRef.current[id]);
+    });
+  }, []);
+
   const replaceTrack = useCallback(async (kind, track) => {
     if (kind === 'video') outgoingVideoRef.current = track;
     await Promise.all(
@@ -216,5 +305,5 @@ export const useWebRTC = (socket, localStream, roomId) => {
 
   const replaceVideoTrack = useCallback((track) => replaceTrack('video', track), [replaceTrack]);
 
-  return { peerConnectionsRef, replaceVideoTrack, replaceTrack };
+  return { peerConnectionsRef, replaceVideoTrack, replaceTrack, setVideoQuality };
 };

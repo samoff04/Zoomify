@@ -16,10 +16,12 @@ A real-time video meeting app built with the MERN stack and WebRTC. It covers th
 ![alt text](docs/image-3.png)
 ![alt text](docs/image-4.png)
 ![alt text](docs/image-5.png)
+![alt text](docs/image-6.png)
 
 ## Features
 
 - **Meetings:** peer-to-peer video for up to 10 people, pre-join lobby with device preview, guest join via invite link, scheduling with `.ics` export, screen sharing, chat, reactions, raise hand, grid and speaker layouts.
+- **Video:** background blur and image backgrounds that run in the browser, selectable video quality (Auto, 360p, 720p, 1080p), automatic bitrate adaptation and a live connection indicator.
 - **Host controls:** waiting room, lock meeting, mute all, remove participant, end for everyone, live polls.
 - **Airtime meter:** shows how much each person has spoken and nudges when one voice dominates.
 - **Follow-ups tracker:** action items from chat and captions are saved per meeting and collected on the dashboard.

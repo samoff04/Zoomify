@@ -9,6 +9,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useSocket } from '../context/SocketContext.jsx';
 import { useMeetingStore } from '../store/meetingStore.js';
 import { useMedia } from '../hooks/useMedia.js';
+import { loadBackgroundPref, saveBackgroundPref, loadQualityPref, saveQualityPref } from '../utils/backgroundProcessor.js';
 import { useWebRTC } from '../hooks/useWebRTC.js';
 import { useAiNotes } from '../hooks/useAiNotes.js';
 import { useSpeaking } from '../hooks/useSpeaking.js';
@@ -63,9 +64,12 @@ export default function MeetingPage() {
     audioEnabled: localAudio, videoEnabled: localVideo,
     startMedia, toggleAudio: mediaToggleAudio, toggleVideo: mediaToggleVideo,
     getCameraTrack, switchDevice, startScreenShare, stopScreenShare, stopMedia,
+    background, setBackground, setCaptureQuality,
   } = useMedia();
 
-  const { replaceTrack } = useWebRTC(socket, localStream, roomId);
+  const { replaceTrack, setVideoQuality } = useWebRTC(socket, localStream, roomId);
+  const network = useMeetingStore((s) => s.network);
+  const [quality, setQuality] = useState(loadQualityPref);
 
   const [meetingInfo, setMeetingInfo]     = useState(null);
   const [mediaReady, setMediaReady]       = useState(false);
@@ -142,12 +146,16 @@ export default function MeetingPage() {
           ? { audioDeviceId: lobby.audioDeviceId, videoDeviceId: lobby.videoDeviceId, audio: lobby.audio, video: lobby.video }
           : { audio: !prefs.joinMuted, video: !prefs.joinCameraOff }
       );
+      const bgPref = loadBackgroundPref();
+      if (bgPref.id !== 'none') await setBackground(bgPref.id, bgPref.image || '');
+      await setCaptureQuality(loadQualityPref());
+      setVideoQuality(loadQualityPref());
       if (!cancelled) setMediaReady(true);
     })();
 
     return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [canJoin, roomId, startMedia, exitTo]);
+  }, [canJoin, roomId, startMedia, exitTo, setBackground, setCaptureQuality, setVideoQuality]);
 
   useEffect(() => {
     if (!socket || !mediaReady) return undefined;
@@ -323,6 +331,20 @@ export default function MeetingPage() {
     else if (!screenSharing) await replaceTrack('video', track);
   };
 
+  const handleBackground = async (b) => {
+    const track = await setBackground(b.id, b.image || '');
+    if (!track) return;
+    saveBackgroundPref({ id: b.id, image: b.image || '' });
+    if (!screenSharing) await replaceTrack('video', track);
+  };
+
+  const handleQuality = async (id) => {
+    setQuality(id);
+    saveQualityPref(id);
+    await setCaptureQuality(id);
+    setVideoQuality(id);
+  };
+
   const openPanel = useCallback((name) => {
     setPanel((current) => {
       const next = current === name ? null : name;
@@ -483,6 +505,19 @@ export default function MeetingPage() {
             <span className="w-1.5 h-1.5 rounded-full bg-ember-400 animate-pulse-soft" />
             {formatTime(elapsed)}
           </div>
+          {totalTiles > 1 && (
+            <div className="hidden sm:flex items-center gap-1.5 text-xs bg-white/[0.07] px-3 py-2 rounded-full"
+              title={`Connection: ${network}`} aria-label={`Connection quality ${network}`}>
+              <span className="flex items-end gap-[2px] h-3">
+                {[1, 2, 3].map((i) => {
+                  const lit = network === 'good' ? 3 : network === 'fair' ? 2 : 1;
+                  const color = network === 'good' ? 'bg-moss-400' : network === 'fair' ? 'bg-amber-400' : 'bg-ember-500';
+                  return <span key={i} className={`w-[3px] rounded-sm ${i <= lit ? color : 'bg-white/20'}`} style={{ height: `${i * 4}px` }} />;
+                })}
+              </span>
+              <span className="text-paper-50/80 capitalize">{network}</span>
+            </div>
+          )}
           <div className="hidden sm:flex items-center gap-1.5 text-paper-50/80 text-xs bg-white/[0.07] px-3.5 py-2 rounded-full">
             <Users size={13} />
             <span>{totalTiles}</span>
@@ -507,6 +542,10 @@ export default function MeetingPage() {
                   sinkId={sinkId}
                   onSwitch={handleSwitchDevice}
                   onSinkChange={setSinkId}
+                  background={background}
+                  onBackground={handleBackground}
+                  quality={quality}
+                  onQuality={handleQuality}
                 />
               )}
             </AnimatePresence>
