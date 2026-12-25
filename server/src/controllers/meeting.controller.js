@@ -220,3 +220,86 @@ export const getMeetingDetails = async (req, res, next) => {
     next(err);
   }
 };
+
+export const getCalendarMeetings = async (req, res, next) => {
+  try {
+    const from = new Date(req.query.from);
+    const to = new Date(req.query.to);
+    if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()) || to <= from) {
+      return res.status(400).json({ success: false, message: 'Invalid date range' });
+    }
+    if (to.getTime() - from.getTime() > 62 * 86400000) {
+      return res.status(400).json({ success: false, message: 'Date range too large' });
+    }
+
+    const mine = { $or: [{ host: req.user._id }, { 'participants.user': req.user._id }] };
+    const inRange = {
+      $or: [
+        { scheduledFor: { $gte: from, $lt: to } },
+        { scheduledFor: null, createdAt: { $gte: from, $lt: to } },
+        { scheduledFor: { $exists: false }, createdAt: { $gte: from, $lt: to } },
+      ],
+    };
+
+    const meetings = await Meeting.find({ $and: [mine, inRange] })
+      .select('roomId title status description scheduledFor createdAt duration host participants')
+      .populate('host', 'name avatar')
+      .sort({ scheduledFor: 1, createdAt: 1 })
+      .limit(300)
+      .lean();
+
+    res.json({ success: true, meetings });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const updateMeeting = async (req, res, next) => {
+  try {
+    const meeting = await Meeting.findOne({ roomId: req.params.roomId });
+    if (!meeting) return res.status(404).json({ success: false, message: 'Meeting not found' });
+    if (meeting.host.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ success: false, message: 'Only the host can edit this meeting' });
+    }
+    if (meeting.status !== 'waiting') {
+      return res.status(400).json({ success: false, message: 'Only meetings that have not started can be edited' });
+    }
+
+    const { title, description, scheduledFor } = req.body;
+    if (typeof title === 'string') meeting.title = title.trim().slice(0, 100) || meeting.title;
+    if (typeof description === 'string') meeting.description = description.slice(0, 300);
+    if (scheduledFor !== undefined) {
+      const when = new Date(scheduledFor);
+      if (Number.isNaN(when.getTime())) {
+        return res.status(400).json({ success: false, message: 'Invalid date' });
+      }
+      if (when.getTime() < Date.now() - 60000) {
+        return res.status(400).json({ success: false, message: 'Choose a time in the future' });
+      }
+      meeting.scheduledFor = when;
+    }
+
+    await meeting.save();
+    await Meeting.populate(meeting, { path: 'host', select: 'name email avatar' });
+    res.json({ success: true, meeting });
+  } catch (err) {
+    next(err);
+  }
+};
+
+export const deleteMeeting = async (req, res, next) => {
+  try {
+    const meeting = await Meeting.findOne({ roomId: req.params.roomId });
+    if (!meeting) return res.status(404).json({ success: false, message: 'Meeting not found' });
+    if (meeting.host.toString() !== req.user._id.toString()) {
+      return res.status(403).json({ success: false, message: 'Only the host can cancel this meeting' });
+    }
+    if (meeting.status !== 'waiting') {
+      return res.status(400).json({ success: false, message: 'Only meetings that have not started can be cancelled' });
+    }
+    await meeting.deleteOne();
+    res.json({ success: true });
+  } catch (err) {
+    next(err);
+  }
+};

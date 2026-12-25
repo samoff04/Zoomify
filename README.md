@@ -11,12 +11,21 @@ A real-time video meeting app built with the MERN stack and WebRTC. It covers th
 ## Overview
 
 ![alt text](docs/image.png)
+---
 ![alt text](docs/image-1.png)
+---
 ![alt text](docs/image-2.png)
+---
 ![alt text](docs/image-3.png)
+---
 ![alt text](docs/image-4.png)
+---
 ![alt text](docs/image-5.png)
+---
 ![alt text](docs/image-6.png)
+---
+![alt text](docs/image-7.png)
+---
 
 ## Features
 

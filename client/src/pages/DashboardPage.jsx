@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Video, Plus, Link2, Clock, Users, BarChart2,
   Copy, X, ArrowUpRight, CalendarDays, CheckSquare,
 } from 'lucide-react';
+import CalendarView from '../components/dashboard/CalendarView.jsx';
 import { LiveNow, NextUp, WeekChart, TalkShare, TopPeople } from '../components/dashboard/Insights.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import {
@@ -105,6 +106,11 @@ export default function DashboardPage() {
       setCreating(false);
     }
   };
+
+  const reloadMeetings = useCallback(() => {
+    getUserMeetingsAPI().then((res) => setMeetings(res.data.meetings)).catch(() => {});
+    getStatsAPI().then((res) => setStats(res.data.stats)).catch(() => {});
+  }, []);
 
   const joinMeeting = () => {
     const raw = joinId.trim();
@@ -227,6 +233,8 @@ export default function DashboardPage() {
             <TopPeople people={stats.topPeople} />
           </div>
         </section>
+
+        <CalendarView user={user} onChanged={reloadMeetings} />
 
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4 }}>
           {upcoming.length > 0 && (
